@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
@@ -44,5 +45,77 @@ class Review
     public function getId(): ?string
     {
         return $this->id;
+    }
+
+    public function getRating(): ?int
+    {
+        return $this->rating;
+    }
+
+    public function setRating(int $rating): static
+    {
+        $this->rating = $rating;
+
+        return $this;
+    }
+
+    public function getReview(): ?string
+    {
+        return $this->review;
+    }
+
+    public function setReview(?string $review): static
+    {
+        $this->review = $review;
+
+        return $this;
+    }
+
+    public function getCreatedAt(): ?\DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function setCreatedAt(?\DateTimeImmutable $createdAt): static
+    {
+        $this->createdAt = $createdAt;
+
+        return $this;
+    }
+
+    public function getDjProfile(): ?DjProfile
+    {
+        return $this->djProfile;
+    }
+
+    public function setDjProfile(?DjProfile $djProfile): static
+    {
+        $this->djProfile = $djProfile;
+
+        return $this;
+    }
+
+    public function getAuthorUser(): ?User
+    {
+        return $this->authorUser;
+    }
+
+    public function setAuthorUser(?User $authorUser): static
+    {
+        $this->authorUser = $authorUser;
+
+        return $this;
+    }
+
+    public function getEvent(): ?Event
+    {
+        return $this->event;
+    }
+
+    public function setEvent(?Event $event): static
+    {
+        $this->event = $event;
+
+        return $this;
     }
 }

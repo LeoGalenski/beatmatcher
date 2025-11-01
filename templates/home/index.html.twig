@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block body %}
+<section class="container py-4">
+  <h1 class="mb-3">Bienvenue</h1>
+  {% if app.user %}
+    <p>Connecté en tant que <strong>{{ app.user.userIdentifier }}</strong>.</p>
+    <p><a href="{{ path('app_logout') }}">Se déconnecter</a></p>
+  {% else %}
+    <p>Vous n'êtes pas connecté.</p>
+    <p><a href="{{ path('app_login') }}">Se connecter</a></p>
+  {% endif %}
+</section>
+{% endblock %}
+
