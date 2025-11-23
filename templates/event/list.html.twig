@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Évènements{% endblock %}
+
+{% block body %}
+  <h1>Évènements</h1>
+  {% if events is empty %}
+    <p>Aucun évènement pour l’instant.</p>
+  {% else %}
+    <ul>
+      {% for event in events %}
+        <li>
+          <a href="{{ path('event_show', { id: event.id }) }}">
+            {{ event.title ?? 'Sans titre' }}
+          </a>
+          — {{ event.startsAt|date('d/m/Y H:i') }}
+          — {{ event.location ?? '—' }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}

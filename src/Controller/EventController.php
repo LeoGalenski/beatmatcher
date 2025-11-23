@@ -10,13 +10,16 @@ use Symfony\Component\HttpFoundation\Request;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Event;
 use App\Form\EventType;
+use App\Repository\EventRepository;
 
 final class EventController extends AbstractController
 {
     #[Route('/events', name: 'event_index', methods: ['GET'])]
-    public function index(): Response
+    public function index(EventRepository $events): Response
     {
-        return $this->render('event/index.html.twig');
+        return $this->render('event/list.html.twig', [
+            'events' => $events->findUpcoming(),
+        ]);
     }
 
     #[Route('/events/{id<\\d+>}', name: 'event_show', methods: ['GET'])]
