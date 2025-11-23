@@ -5,6 +5,11 @@ namespace App\Controller;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\HttpFoundation\Request;
+use Doctrine\ORM\EntityManagerInterface;
+use App\Entity\Event;
+use App\Form\EventType;
 
 final class EventController extends AbstractController
 {
@@ -15,15 +20,33 @@ final class EventController extends AbstractController
     }
 
     #[Route('/events/{id<\\d+>}', name: 'event_show', methods: ['GET'])]
-    public function show(int $id): Response
+    public function show(Event $event): Response
     {
-        return $this->render('event/show.html.twig', ['id' => $id]);
+        return $this->render('event/show.html.twig', [
+            'event' => $event,
+        ]);
     }
 
-    #[Route('/events/new', name: 'event_new', methods: ['GET'])]
-    public function new(): Response
+    #[Route('/events/new', name: 'event_new', methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function new(Request $request, EntityManagerInterface $em): Response
     {
-        return $this->render('event/new.html.twig');
+        $event = new Event();
+        $event->setOrganizer($this->getUser());
+
+        $form = $this->createForm(EventType::class, $event);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->persist($event);
+            $em->flush();
+
+            return $this->redirectToRoute('event_show', ['id' => $event->getId()]);
+        }
+
+        return $this->render('event/new.html.twig', [
+            'form' => $form->createView(),
+        ]);
     }
 
     #[Route('/events', name: 'event_create', methods: ['POST'])]
