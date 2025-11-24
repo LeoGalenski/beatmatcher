@@ -16,7 +16,9 @@
                 {% if app.user %}
                     <a href="{{ path('event_new') }}">Créer un évènement</a>
                     <a href="{{ path('account_dashboard') }}">Mon compte</a>
-                    <a href="{{ path('app_logout') }}">Déconnexion</a>
+                    <form method="post" action="{{ path('app_logout') }}" style="display:inline">
+                        <button type="submit">Déconnexion</button>
+                    </form>
                 {% else %}
                     <a href="{{ path('app_login') }}">Connexion</a>
                 {% endif %}
