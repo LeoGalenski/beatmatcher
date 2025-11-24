@@ -52,23 +52,50 @@ final class EventController extends AbstractController
         ]);
     }
 
-    #[Route('/events', name: 'event_create', methods: ['POST'])]
-    public function create(): Response
-    {
-        // … persist puis PRG
-        return $this->redirectToRoute('event_index');
-    }
-
     #[Route('/events/{id<\\d+>}/edit', name: 'event_edit', methods: ['GET','POST'])]
-    public function edit(int $id): Response
+    #[IsGranted('ROLE_USER')]
+    public function edit(Event $event, Request $request, EntityManagerInterface $em): Response
     {
-        return $this->render('event/edit.html.twig', ['id' => $id]);
+        // Simple ownership check: only the organizer can edit
+        if ($event->getOrganizer() !== $this->getUser()) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $form = $this->createForm(EventType::class, $event);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->flush();
+
+            $this->addFlash('success', 'Évènement mis à jour.');
+
+            return $this->redirectToRoute('event_show', ['id' => $event->getId()]);
+        }
+
+        return $this->render('event/edit.html.twig', [
+            'form' => $form->createView(),
+            'event' => $event,
+        ]);
     }
 
-    #[Route('/events/{id<\\d+>}/cancel', name: 'event_cancel', methods: ['POST'])]
-    public function cancel(int $id): Response
+    #[Route('/events/{id<\\d+>}/delete', name: 'event_delete', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function delete(Event $event, Request $request, EntityManagerInterface $em): Response
     {
-        // … annuler puis PRG
-        return $this->redirectToRoute('event_show', ['id' => $id]);
+        if ($event->getOrganizer() !== $this->getUser()) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $submittedToken = $request->request->get('_token');
+        if (!$this->isCsrfTokenValid('delete_event_'.$event->getId(), $submittedToken)) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        $em->remove($event);
+        $em->flush();
+
+        $this->addFlash('success', 'Évènement supprimé.');
+
+        return $this->redirectToRoute('event_index');
     }
 }
