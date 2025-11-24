@@ -3,20 +3,45 @@
 namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Doctrine\ORM\EntityManagerInterface;
+use App\Form\UserType;
+use App\Repository\EventRepository;
 
 final class AccountController extends AbstractController
 {
     #[Route('/account', name: 'account_dashboard', methods: ['GET'])]
-    public function dashboard(): Response
+    #[IsGranted('ROLE_USER')]
+    public function dashboard(EventRepository $events): Response
     {
-        return $this->render('account/dashboard.html.twig');
+        $user = $this->getUser();
+
+        return $this->render('account/dashboard.html.twig', [
+            'user' => $user,
+            'events' => $events->findByOrganizer($user),
+        ]);
     }
 
     #[Route('/account/edit', name: 'account_edit', methods: ['GET','POST'])]
-    public function edit(): Response
+    #[IsGranted('ROLE_USER')]
+    public function edit(Request $request, EntityManagerInterface $em): Response
     {
-        return $this->render('account/edit.html.twig');
+        $user = $this->getUser();
+        $form = $this->createForm(UserType::class, $user);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->flush();
+            $this->addFlash('success', 'Profil mis à jour.');
+
+            return $this->redirectToRoute('account_dashboard');
+        }
+
+        return $this->render('account/edit.html.twig', [
+            'form' => $form->createView(),
+        ]);
     }
 }
