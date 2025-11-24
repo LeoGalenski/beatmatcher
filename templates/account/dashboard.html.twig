@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon compte{% endblock %}
+
+{% block body %}
+  <h1>Mon compte</h1>
+
+  <section>
+    <h2>Mes infos</h2>
+    <ul>
+      <li>Email : {{ user.email }}</li>
+      <li>Prénom : {{ user.firstname ?? '—' }}</li>
+      <li>Nom : {{ user.lastname ?? '—' }}</li>
+      <li>Ville : {{ user.city ?? '—' }}</li>
+      <li>Pays : {{ user.country ?? '—' }}</li>
+    </ul>
+    <p><a href="{{ path('account_edit') }}">Modifier mon profil</a></p>
+  </section>
+
+  <section>
+    <h2>Mes évènements</h2>
+    {% if events is empty %}
+      <p>Aucun évènement créé pour l’instant.</p>
+    {% else %}
+      <ul>
+        {% for event in events %}
+          <li>
+            <a href="{{ path('event_show', { id: event.id }) }}">
+              {{ event.title ?? 'Sans titre' }}
+            </a>
+            — {{ event.startsAt|date('d/m/Y H:i') }}
+            — {{ event.location ?? '—' }}
+            (<a href="{{ path('event_edit', { id: event.id }) }}">éditer</a>)
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    <p><a href="{{ path('event_new') }}">+ Créer un évènement</a></p>
+  </section>
+{% endblock %}

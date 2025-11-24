@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Event;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -23,6 +24,19 @@ final class EventRepository extends ServiceEntityRepository
     public function findUpcoming(): array
     {
         return $this->createQueryBuilder('e')
+            ->orderBy('e.startsAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return Event[]
+     */
+    public function findByOrganizer(User $organizer): array
+    {
+        return $this->createQueryBuilder('e')
+            ->andWhere('e.organizer = :organizer')
+            ->setParameter('organizer', $organizer)
             ->orderBy('e.startsAt', 'ASC')
             ->getQuery()
             ->getResult();
