@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Form;
+
+use App\Entity\DjProfile;
+use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\Positive;
+
+final class DjProfileType extends AbstractType
+{
+    public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        $builder
+            ->add('stageName', TextType::class, [
+                'label' => 'Nom de scène',
+                'constraints' => [
+                    new NotBlank(message: 'Merci d’indiquer ton nom de scène.'),
+                ],
+            ])
+            ->add('bio', TextareaType::class, [
+                'label' => 'Bio',
+                'required' => false,
+                'attr' => ['rows' => 4],
+            ])
+            ->add('baseRate', IntegerType::class, [
+                'label' => 'Cachet indicatif (€)',
+                'required' => false,
+                'constraints' => [
+                    new Positive(message: 'Le montant doit être positif.'),
+                ],
+            ])
+            ->add('genres', TextType::class, [
+                'label' => 'Genres',
+                'required' => false,
+                'attr' => ['placeholder' => 'house, techno, afro…'],
+            ])
+            ->add('location', TextType::class, [
+                'label' => 'Ville / zone',
+                'required' => false,
+            ]);
+    }
+
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefaults([
+            'data_class' => DjProfile::class,
+        ]);
+    }
+}

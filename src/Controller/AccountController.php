@@ -10,6 +10,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Form\UserType;
 use App\Repository\EventRepository;
+use App\Entity\User;
+
+
 
 final class AccountController extends AbstractController
 {
@@ -22,6 +25,7 @@ final class AccountController extends AbstractController
         return $this->render('account/dashboard.html.twig', [
             'user' => $user,
             'events' => $events->findByOrganizer($user),
+            'djProfile' => $user->getDjProfile(),
         ]);
     }
 

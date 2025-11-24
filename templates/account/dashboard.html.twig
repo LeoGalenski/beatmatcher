@@ -16,7 +16,22 @@
     </ul>
     <p><a href="{{ path('account_edit') }}">Modifier mon profil</a></p>
   </section>
-
+  <section>
+    <h2>Mon profil DJ</h2>
+    {% if not djProfile %}
+      <p>Vous n’avez pas encore de profil DJ.</p>
+      <p><a href="{{ path('dj_profile_edit') }}">Créer / compléter mon profil DJ</a></p>
+    {% else %}
+      <ul>
+        <li>Nom de scène : {{ djProfile.stageName ?? '—' }}</li>
+        <li>Genres : {{ djProfile.genres ?? '—' }}</li>
+        <li>Ville : {{ djProfile.location ?? '—' }}</li>
+        <li>Cachet : {{ djProfile.baseRate ?? '—' }}</li>
+        <li>Bio : {{ djProfile.bio ?? '—' }}</li>
+      </ul>
+      <p><a href="{{ path('dj_profile_edit') }}">Modifier mon profil DJ</a></p>
+    {% endif %}
+  </section>
   <section>
     <h2>Mes évènements</h2>
     {% if events is empty %}
