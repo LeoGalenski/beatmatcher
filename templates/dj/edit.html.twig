@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon profil DJ{% endblock %}
+
+{% block body %}
+  <h1>Mon profil DJ</h1>
+
+  {{ form_start(form) }}
+    {{ form_errors(form) }}
+    {{ form_row(form.stageName) }}
+    {{ form_row(form.bio) }}
+    {{ form_row(form.baseRate) }}
+    {{ form_row(form.genres) }}
+    {{ form_row(form.location) }}
+    <button type="submit">Enregistrer</button>
+  {{ form_end(form) }}
+{% endblock %}

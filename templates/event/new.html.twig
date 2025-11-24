@@ -1,13 +1,17 @@
 {% extends 'base.html.twig' %}
 
-{{ form_start(form, { attr: {'data-controller': 'csrf-protection'} }) }}
-  {{ form_errors(form) }}
-  {{ form_row(form.title) }}
-  {{ form_row(form.type) }}
-  {{ form_row(form.startsAt) }}
-  {{ form_row(form.location) }}
-  {{ form_row(form.guests) }}
-  {{ form_row(form.genres) }}
-  {{ form_row(form.notes) }}
-  <button type="submit">Créer</button>
-{{ form_end(form) }}
+{% block title %}Nouvel évènement{% endblock %}
+
+{% block body %}
+  {{ form_start(form, { attr: {'data-controller': 'csrf-protection'} }) }}
+    {{ form_errors(form) }}
+    {{ form_row(form.title) }}
+    {{ form_row(form.type) }}
+    {{ form_row(form.startsAt) }}
+    {{ form_row(form.location) }}
+    {{ form_row(form.guests) }}
+    {{ form_row(form.genres) }}
+    {{ form_row(form.notes) }}
+    <button type="submit">Créer</button>
+  {{ form_end(form) }}
+{% endblock %}
