@@ -11,19 +11,24 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\DjProfile;
 use App\Form\DjProfileType;
 use App\Entity\User;
+use App\Repository\DjProfileRepository;
 
 final class DjController extends AbstractController
 {
     #[Route('/djs', name: 'dj_index', methods: ['GET'])]
-    public function index(): Response
+    public function index(DjProfileRepository $profiles): Response
     {
-        return $this->render('dj/index.html.twig');
+        return $this->render('dj/index.html.twig', [
+            'djs' => $profiles->findAllOrdered(),
+        ]);
     }
 
-    #[Route('/djs/{slug}', name: 'dj_show', methods: ['GET'])]
-    public function show(string $slug): Response
+    #[Route('/djs/{id<\\d+>}', name: 'dj_show', methods: ['GET'])]
+    public function show(DjProfile $djProfile): Response
     {
-        return $this->render('dj/show.html.twig', ['slug' => $slug]);
+        return $this->render('dj/show.html.twig', [
+            'dj' => $djProfile,
+        ]);
     }
 
     #[Route('/dj/profile', name: 'dj_profile_edit', methods: ['GET','POST'])]

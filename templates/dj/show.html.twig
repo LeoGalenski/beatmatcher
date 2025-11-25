@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ dj.stageName ?? 'Profil DJ' }}{% endblock %}
+
+{% block body %}
+  <h1>{{ dj.stageName ?? 'Profil DJ' }}</h1>
+  <p><strong>Genres :</strong> {{ dj.genres ?? '—' }}</p>
+  <p><strong>Localisation :</strong> {{ dj.location ?? '—' }}</p>
+  <p><strong>Cachet indicatif :</strong> {{ dj.baseRate ?? '—' }}</p>
+  {% if dj.bio %}
+    <h2>Bio</h2>
+    <p>{{ dj.bio|nl2br }}</p>
+  {% endif %}
+{% endblock %}
