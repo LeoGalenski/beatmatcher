@@ -15,10 +15,10 @@ use App\Repository\DjProfileRepository;
 
 final class DjController extends AbstractController
 {
-    #[Route('/djs', name: 'dj_index', methods: ['GET'])]
+    #[Route('/djs', name: 'djs', methods: ['GET'])]
     public function index(DjProfileRepository $profiles): Response
     {
-        return $this->render('dj/index.html.twig', [
+        return $this->render('dj/list.html.twig', [
             'djs' => $profiles->findAllOrdered(),
         ]);
     }

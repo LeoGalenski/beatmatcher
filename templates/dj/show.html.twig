@@ -3,12 +3,22 @@
 {% block title %}{{ dj.stageName ?? 'Profil DJ' }}{% endblock %}
 
 {% block body %}
-  <h1>{{ dj.stageName ?? 'Profil DJ' }}</h1>
-  <p><strong>Genres :</strong> {{ dj.genres ?? '—' }}</p>
-  <p><strong>Localisation :</strong> {{ dj.location ?? '—' }}</p>
-  <p><strong>Cachet indicatif :</strong> {{ dj.baseRate ?? '—' }}</p>
-  {% if dj.bio %}
-    <h2>Bio</h2>
-    <p>{{ dj.bio|nl2br }}</p>
-  {% endif %}
+  <div class="page-narrow dj-show">
+    <div class="dj-show__header">
+      <div class="dj-avatar">
+        <img src="https://via.placeholder.com/200x200?text=DJ" alt="Photo de {{ dj.stageName ?? 'DJ' }}">
+      </div>
+      <div class="dj-meta">
+        <h1>{{ dj.stageName ?? 'Profil DJ' }}</h1>
+        <p class="tagline">{{ dj.genres ?? 'Genres non renseignés' }}</p>
+        <p><strong>Localisation :</strong> {{ dj.location ?? '—' }}</p>
+        <p><strong>Cachet indicatif :</strong> {{ dj.baseRate ?? '—' }}</p>
+      </div>
+    </div>
+
+    <section>
+      <h2>Bio</h2>
+      <p>{{ dj.bio ?? 'Aucune biographie pour le moment.' }}</p>
+    </section>
+  </div>
 {% endblock %}

@@ -1,0 +1,63 @@
+.card {
+    height: 150px;
+    width: 350px;
+    background: #fff;
+    color: #111;
+    border: 1px solid #797979;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+    overflow: hidden;
+    margin-top: 25px;
+    display: flex;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: scale(1.03);
+    box-shadow: 0 10px 20px rgba(0,0,0,.15);
+    cursor: pointer;
+}
+.card .event-title {
+
+}
+
+.card .dj-picture {
+    width: 50%;
+    background-image: url(https://live.staticflickr.com/2795/4407325584_f5f7fbcf2b_c.jpg);
+    background-position: 50%;
+    background-size: contain;
+}
+
+.card .dj-profile {
+    width: 50%;
+    padding: 2%;
+    background-color: #e0e0e0;
+    display: flex;
+    flex-direction: column;
+}
+
+.card .dj-name, .card .event-title {
+    font-size: 1em;
+}
+
+.card .dj-bio, .card .event-descr {
+    font-size: 0.8em;
+}
+
+.card .dj-genres, .card .event-genres {
+    margin-top: 2px;
+    display: flex;
+}
+
+.card .card .dj-genres span, .card .event-genres  {
+    font-size: 0.8em;
+    border: solid 1px #7b7b7b;
+    border-radius: 3px;
+    background-color: #e0e0e0;
+    padding: 2px;
+    margin-right: 3px;
+}
+
+.card .card .dj-location, .card .event-location {
+    font-size: 0.9em;
+}

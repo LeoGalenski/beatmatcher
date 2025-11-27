@@ -14,7 +14,7 @@ use App\Repository\EventRepository;
 
 final class EventController extends AbstractController
 {
-    #[Route('/events', name: 'event_index', methods: ['GET'])]
+    #[Route('/events', name: 'events', methods: ['GET'])]
     public function index(EventRepository $events): Response
     {
         return $this->render('event/list.html.twig', [

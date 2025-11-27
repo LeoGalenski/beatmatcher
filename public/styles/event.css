@@ -1,0 +1,16 @@
+.event-show {
+    width: 90%;
+    margin: 20px auto;
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+}
+
+.event-show h1 {
+    margin-bottom: 12px;
+}
+
+.event-show p {
+    margin-bottom: 8px;
+}

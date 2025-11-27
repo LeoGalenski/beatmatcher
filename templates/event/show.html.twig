@@ -3,15 +3,17 @@
 {% block title %}{{ event.title ?? 'Évènement #' ~ event.id }}{% endblock %}
 
 {% block body %}
-  <h1>{{ event.title ?? 'Sans titre' }}</h1>
-  <p><strong>Date :</strong> {{ event.startsAt|date('d/m/Y H:i') }}</p>
-  <p><strong>Lieu :</strong> {{ event.location ?? '—' }}</p>
-  <p><strong>Type :</strong> {{ event.type ?? '—' }}</p>
-  <p><strong>Genres :</strong> {{ event.genres ?? '—' }}</p>
-  <p><strong>Invités :</strong> {{ event.guests ?? '—' }}</p>
-  <p><strong>Status :</strong> {{ event.status ?? '—' }}</p>
-  {% if event.notes %}
-    <h2>Notes</h2>
-    <p>{{ event.notes|nl2br }}</p>
-  {% endif %}
+  <div class="event-show">
+    <h1>{{ event.title ?? 'Sans titre' }}</h1>
+    <p><strong>Date :</strong> {{ event.startsAt|date('d/m/Y H:i') }}</p>
+    <p><strong>Lieu :</strong> {{ event.location ?? '—' }}</p>
+    <p><strong>Type :</strong> {{ event.type ?? '—' }}</p>
+    <p><strong>Genres :</strong> {{ event.genres ?? '—' }}</p>
+    <p><strong>Invités :</strong> {{ event.guests ?? '—' }}</p>
+    <p><strong>Status :</strong> {{ event.status ?? '—' }}</p>
+    {% if event.notes %}
+      <h2>Notes</h2>
+      <p>{{ event.notes|nl2br }}</p>
+    {% endif %}
+  </div>
 {% endblock %}
