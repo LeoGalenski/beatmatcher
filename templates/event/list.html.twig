@@ -1,16 +1,18 @@
 {% extends 'base.html.twig' %}
 {% block title %}Évènements{% endblock %}
 {% block body %}
-  <h1 style="width: 90%; margin: 20px auto 0;">Les évènements</h1>
   <div class="container list">
+  <h1>Les évènements</h1>
     {% if events is empty %}
       <p>Aucun évènement pour l’instant.</p>
     {% else %}
       {% for event in events %}
-        <a href="{{ path('event_show', { id: event.id }) }}" class="card">
-          <div class="dj-name">{{ event.title ?? 'Sans titre' }}</div>
-          <div class="dj-bio">{{ event.notes ?? 'Pas de description.' }}</div>
-          <div class="dj-genres">
+        <a href="{{ path('event_show', { id: event.id }) }}" class="card event-card">
+          <div class="event-title">{{ event.title ?? 'Sans titre' }}</div>
+          <div class="event-date">{{ event.startsAt ? event.startsAt|date('d/m/Y H:i') : 'Date à définir' }}</div>
+          <div class="event-location">{{ event.location ?? 'Lieu à préciser' }}</div>
+
+          <div class="event-genres">
             {% if event.genres %}
               {% for genre in event.genres|split(',') %}
                 <span>{{ genre|trim }}</span>
@@ -19,8 +21,14 @@
               <span>Genres non renseignés</span>
             {% endif %}
           </div>
-          <div class="dj-location">{{ event.location ?? 'Lieu à préciser' }}</div>
-          <div class="dj-date">{{ event.startsAt|date('d/m/Y H:i') }}</div>
+
+          <div class="event-notes">
+            {% if event.notes %}
+              {{ event.notes|length > 160 ? event.notes|slice(0, 160) ~ '…' : event.notes }}
+            {% else %}
+              Pas de description.
+            {% endif %}
+          </div>
         </a>
       {% endfor %}
     {% endif %}

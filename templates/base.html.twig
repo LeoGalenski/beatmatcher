@@ -13,9 +13,8 @@
         <header>
             <nav>
                 <div class="nav-container">
-                    <div id="logo">Beatmatcher</div>
                     <ul>
-                        <li><a href="{{ path('app_home') }}">Accueil</a></li>
+                    <li id="logo">Beatmatcher</li>
                         <li><a href="{{ path('events') }}">Évènements</a></li>
                         <li><a href="{{ path('djs') }}">DJs</a></li>
                         {% if app.user %}
@@ -42,7 +41,9 @@
         {% endfor %}
 
         <main>
-            {% block body %}{% endblock %}
+            {% block body %}
+            <div .container></div>
+            {% endblock %}
         </main>
     </body>
 </html>
