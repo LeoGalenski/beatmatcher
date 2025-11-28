@@ -10,7 +10,15 @@
       </div>
       <div class="dj-meta">
         <h1>{{ dj.stageName ?? 'Profil DJ' }}</h1>
-        <p class="tagline">{{ dj.genres ?? 'Genres non renseignés' }}</p>
+        <div class="dj-genres">
+          {% if dj.genres %}
+            {% for genre in dj.genres|split(',') %}
+              <span>{{ genre|trim }}</span>
+            {% endfor %}
+          {% else %}
+            <span>Genres non renseignés</span>
+          {% endif %}
+        </div>
         <p><strong>Localisation :</strong> {{ dj.location ?? '—' }}</p>
         <p><strong>Cachet indicatif :</strong> {{ dj.baseRate ?? '—' }}</p>
       </div>

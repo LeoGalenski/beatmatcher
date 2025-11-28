@@ -8,7 +8,15 @@
     <p><strong>Date :</strong> {{ event.startsAt|date('d/m/Y H:i') }}</p>
     <p><strong>Lieu :</strong> {{ event.location ?? '—' }}</p>
     <p><strong>Type :</strong> {{ event.type ?? '—' }}</p>
-    <p><strong>Genres :</strong> {{ event.genres ?? '—' }}</p>
+    <div class="dj-genres">
+      {% if event.genres %}
+        {% for genre in event.genres|split(',') %}
+          <span>{{ genre|trim }}</span>
+        {% endfor %}
+      {% else %}
+        <span>Genres non renseignés</span>
+      {% endif %}
+    </div>
     <p><strong>Invités :</strong> {{ event.guests ?? '—' }}</p>
     <p><strong>Status :</strong> {{ event.status ?? '—' }}</p>
     {% if event.notes %}

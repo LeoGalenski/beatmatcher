@@ -66,6 +66,7 @@ nav button {
 .container {
     width: 70%;
     margin: 0 auto;
+    margin-top: 50px;
 }
 .list {
     display: flex;

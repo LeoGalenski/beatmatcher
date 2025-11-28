@@ -1,0 +1,23 @@
+{# Partial event card. Expects `event` and optional `show_edit` (bool). #}
+<a href="{{ path('event_show', { id: event.id }) }}" class="event-card">
+  <div class="event-title">{{ event.title ?? 'Sans titre' }}</div>
+  <div class="event-date">{{ event.startsAt|date('d/m/Y H:i') }}</div>
+  <div class="event-location">{{ event.location ?? 'Lieu à préciser' }}</div>
+  <div class="event-genres">
+    {% if event.genres %}
+      {% for genre in event.genres|split(',') %}
+        <span>{{ genre|trim }}</span>
+      {% endfor %}
+    {% else %}
+      <span>Genres non renseignés</span>
+    {% endif %}
+  </div>
+  {% if event.notes %}
+    <div class="event-notes">{{ event.notes }}</div>
+  {% endif %}
+  {% if show_edit ?? false %}
+    <div class="account-actions">
+      <a href="{{ path('event_edit', { id: event.id }) }}">Éditer</a>
+    </div>
+  {% endif %}
+</a>
