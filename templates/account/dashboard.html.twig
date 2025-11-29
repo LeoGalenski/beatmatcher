@@ -3,7 +3,7 @@
 {% block title %}Mon compte{% endblock %}
 
 {% block body %}
-  <div class="container">
+  <div class="account-page">
     <h1 class="page-title">Mon compte</h1>
 
     <div class="account-grid">
@@ -43,20 +43,22 @@
       </section>
     </div>
 
-    <section class="container list">
-    <h2>Mes évènements</h2>
+    <section class="account-card wide">
+      <h2>Mes évènements</h2>
       {% if events is empty %}
         <p>Aucun évènement créé pour l’instant.</p>
       {% else %}
         <div class="event-grid">
+          {% if app.user %}
+            <a href="{{ path('event_new') }}" class="card event-card">
+              <div class="event-title">+ Créer un évènement</div>
+            </a>
+          {% endif %}
           {% for event in events %}
             {% include 'event/card.html.twig' with { event: event, show_edit: true } %}
           {% endfor %}
         </div>
       {% endif %}
-      <div class="account-actions">
-        <a href="{{ path('event_new') }}">+ Créer un évènement</a>
-      </div>
     </section>
   </div>
 {% endblock %}

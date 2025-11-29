@@ -19,21 +19,10 @@ nav {
     top: 0;
 }
 
-#logo {
-    width: 150px;
-    height: 50px;
-    font-family: 'Manrope', 'Segoe UI', sans-serif;
-    font-weight: 800;
-    letter-spacing: 0.02em;
-    background-color: #111;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
 
 .nav-container {
     margin: 0 auto;
-    width: 70%;
+    width: 50%;
     height: 100%;
     display: flex;
     align-items: center;
@@ -49,6 +38,17 @@ nav ul {
     align-items: center;
 }
 
+#logo {
+    width: 150px;
+    height: 50px;
+    font-family: 'Manrope', 'Segoe UI', sans-serif;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    background-color: #111;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
 nav a {
     color: #f6f7fb;
     font-weight: 600;
@@ -64,15 +64,16 @@ nav button {
 }
 
 .container {
-    width: 70%;
+    width: 50%;
     margin: 0 auto;
     margin-top: 50px;
 }
 .list {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
-    align-content: center;
+    justify-content: flex-start;
+    align-content: flex-start;
+    gap: 16px;
 }
 
 .container > h1 {

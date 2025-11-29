@@ -2,18 +2,20 @@
 {% block title %}Évènements{% endblock %}
 {% block body %}
   <div class="container list">
-  <h1>Les évènements</h1>
-  {% if app.user %}
-    <div class="account-actions" style="margin: 8px 0;">
-      <a href="{{ path('event_new') }}">+ Créer un évènement</a>
-    </div>
-  {% endif %}
+    <h1>Les évènements</h1>
+    {% if app.user %}
+      <a href="{{ path('event_new') }}" class="card event-card">
+        <div class="event-title">+ Créer un évènement</div>
+      </a>
+    {% endif %}
     {% if events is empty %}
       <p>Aucun évènement pour l’instant.</p>
     {% else %}
-      {% for event in events %}
-        {% include 'event/card.html.twig' with { event: event } %}
-      {% endfor %}
+      <div class="event-grid justify-start">
+        {% for event in events %}
+          {% include 'event/card.html.twig' with { event: event } %}
+        {% endfor %}
+      </div>
     {% endif %}
   </div>
 {% endblock %}

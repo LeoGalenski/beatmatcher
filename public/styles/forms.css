@@ -41,11 +41,6 @@ form button {
     transition: transform 0.1s ease, box-shadow 0.1s ease;
 }
 
-form button:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(0,0,0,0.12);
-}
-
 .form-errors {
     color: #b32626;
     background: #ffecec;
