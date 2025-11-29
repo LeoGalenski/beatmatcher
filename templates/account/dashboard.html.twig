@@ -50,7 +50,7 @@
       {% else %}
         <div class="event-grid">
           {% for event in events %}
-            {% include 'event/_card.html.twig' with { event: event, show_edit: true } %}
+            {% include 'event/card.html.twig' with { event: event, show_edit: true } %}
           {% endfor %}
         </div>
       {% endif %}

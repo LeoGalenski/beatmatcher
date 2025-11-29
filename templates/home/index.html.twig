@@ -1,17 +1,39 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}Accueil{% endblock %}
+{% block body_class %}landing{% endblock %}
 
 {% block body %}
-<section class="container py-4">
-  <h1 class="mb-3">Bienvenue</h1>
-  {% if app.user %}
-    <p>Connecté en tant que <strong>{{ app.user.userIdentifier }}</strong>.</p>
-    <p><a href="{{ path('app_logout') }}">Se déconnecter</a></p>
-  {% else %}
-    <p>Vous n'êtes pas connecté.</p>
-    <p><a href="{{ path('app_login') }}">Se connecter</a></p>
-  {% endif %}
+<section class="home-hero">
+  <div class="container">
+    <p class="home-kicker">Beatmatcher • Trouvez le bon tempo</p>
+    <h1>La plateforme pour connecter événements et DJs</h1>
+    <p class="home-lead">
+      Anniversaire, mariage ou fête d'entreprise : Beatmatcher vous aide à proposer votre évènement,
+      trouver le DJ parfait ou mettre en avant vos services.
+    </p>
+    <div class="home-cta">
+      <a class="btn btn-primary" href="{{ path('event_new') }}">Trouver un évènement</a>
+      <a class="btn btn-secondary" href="{{ path('djs') }}">Trouver un DJ</a>
+    </div>
+  </div>
+</section>
+
+<section class="container home-highlights">
+  <div class="home-card">
+    <h2>Proposez votre prochain évènement</h2>
+    <p>Publiez votre brief en quelques minutes et recevez des propositions adaptées à votre ambiance et votre budget.</p>
+    <a href="{{ path('event_new') }}" class="home-link">Créer un évènement</a>
+  </div>
+  <div class="home-card">
+    <h2>Trouvez le DJ qu'il vous faut</h2>
+    <p>Parcourez les profils, écoutez les styles, contactez directement les DJs disponibles à vos dates.</p>
+    <a href="{{ path('djs') }}" class="home-link">Voir les DJs</a>
+  </div>
+  <div class="home-card">
+    <h2>Devenez le DJ de la soirée</h2>
+    <p>Mettez en avant vos sets, vos scènes et vos prestations pour rejoindre la programmation des évènements proches.</p>
+    <a href="{{ path('dj_profile_edit') }}" class="home-link">Proposer mes services</a>
+  </div>
 </section>
 {% endblock %}
-

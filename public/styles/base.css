@@ -80,3 +80,16 @@ nav button {
     width: 100%;
     margin: 20px auto 0;
 }
+
+.landing nav {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background: transparent;
+    box-shadow: none;
+    z-index: 10;
+}
+
+.landing .nav-container {
+    width: min(1100px, 88%);
+}

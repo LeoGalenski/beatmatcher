@@ -48,8 +48,8 @@ class AuthUserAuthenticator extends AbstractLoginFormAuthenticator
             return new RedirectResponse($targetPath);
         }
 
-        // Default fallback after successful login: redirect to homepage
-        return new RedirectResponse('/');
+        // Default fallback after successful login: redirect to account dashboard
+        return new RedirectResponse($this->urlGenerator->generate('account_dashboard'));
     }
 
     protected function getLoginUrl(Request $request): string

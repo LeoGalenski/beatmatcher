@@ -1,6 +1,6 @@
 .card {
-    height: 150px;
-    width: 350px;
+    height: 200px;
+    width: 400px;
     background: #fff;
     color: #111;
     border: 1px solid #797979;
@@ -9,6 +9,7 @@
     overflow: hidden;
     margin-top: 25px;
     display: flex;
+    background-color: #e0e0e0;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -18,84 +19,38 @@
     cursor: pointer;
 }
 
-.card .dj-picture {
-    width: 50%;
-    background-image: url(https://live.staticflickr.com/2795/4407325584_f5f7fbcf2b_c.jpg);
-    background-position: 50%;
-    background-size: contain;
-}
-
-.card .dj-profile {
-    width: 50%;
-    padding: 2%;
-    background-color: #e0e0e0;
-    display: flex;
-    flex-direction: column;
-}
-
-.card .dj-name, .card .event-title {
-    font-size: 1em;
-}
-
-.card .dj-bio, .card .event-descr {
-    font-size: 0.8em;
-}
-
-.card .dj-location, .card .event-location {
-    font-size: 0.9em;
-}
-
 .page-title {
     width: 90%;
     margin: 20px auto 10px;
 }
 
-.event-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    align-items: stretch;
+/* DJ cards */
+.card .dj-picture {
+    width: 40%;
+    background-image: url(https://live.staticflickr.com/2795/4407325584_f5f7fbcf2b_c.jpg);
+    background-position: center;
+    background-size: cover;
 }
 
-.event-card {
+.card .dj-profile {
+    width: 60%;
+    padding: 3%;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    width: 350px;
-    flex: 0 0 350px;
-    height: auto;
-    padding: 14px 16px;
 }
 
-.event-title {
+.dj-name {
+    font-size: 1em;
     font-weight: 700;
-    font-size: 1.05em;
 }
 
-.event-date {
+.dj-bio {
     font-size: 0.9em;
-    color: #334;
 }
 
-.event-location {
+.dj-location {
     font-size: 0.9em;
     color: #444;
-}
-
-.event-genres {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.event-genres span {
-    font-size: 0.8em;
-    padding: 4px 8px;
-    background: #f1f3f8;
-    border: 1px solid #e0e6ef;
-    border-radius: 6px;
-    color: #394150;
 }
 
 .dj-genres {
@@ -106,6 +61,57 @@
 }
 
 .dj-genres span {
+    font-size: 0.8em;
+    padding: 4px 8px;
+    background: #f1f3f8;
+    border: 1px solid #e0e6ef;
+    border-radius: 6px;
+    color: #394150;
+}
+
+/* Event cards */
+.event-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: stretch;
+}
+
+.event-card {
+    padding: 5%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+}
+
+.event-title {
+    font-weight: 700;
+    font-size: 1.25em;
+    width: 100%;
+    text-align: center;
+}
+
+.event-type,
+.event-date,
+.event-location,
+.event-guests,
+.event-status {
+    font-size: 0.9em;
+    color: #334;
+}
+
+.event-status {
+    text-transform: capitalize;
+}
+
+.event-genres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.event-genres span {
     font-size: 0.8em;
     padding: 4px 8px;
     background: #f1f3f8;
