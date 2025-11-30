@@ -3,7 +3,7 @@
 {% block title %}{{ event.title ?? 'Évènement #' ~ event.id }}{% endblock %}
 
 {% block body %}
-  <div class="event-show">
+  <div class="container">
     <h1>{{ event.title ?? 'Sans titre' }}</h1>
     <p><strong>Date :</strong> {{ event.startsAt|date('d/m/Y H:i') }}</p>
     <p><strong>Lieu :</strong> {{ event.location ?? '—' }}</p>
@@ -22,6 +22,11 @@
     {% if event.notes %}
       <h2>Notes</h2>
       <p>{{ event.notes|nl2br }}</p>
+    {% endif %}
+    {% if app.user and app.user.id == event.organizer.id %}
+      <div class="account-actions" style="margin-top: 12px;">
+        <a href="{{ path('event_edit', { id: event.id }) }}">Éditer cet évènement</a>
+      </div>
     {% endif %}
   </div>
 {% endblock %}

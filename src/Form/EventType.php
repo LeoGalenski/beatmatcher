@@ -44,7 +44,7 @@ final class EventType extends AbstractType
             ])
             ->add('notes', TextareaType::class, [
                 'label' => 'Brief / notes',
-                'required' => false,
+                'required' => true,
                 'attr' => ['rows' => 4],
             ]);
     }
