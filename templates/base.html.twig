@@ -13,8 +13,11 @@
         <header>
             <nav>
                 <div class="nav-container">
-                    <ul>
-                    <li id="logo"><a href="{{ path('home') }}">Beatmatcher</a></li>
+                    <div class="nav-left">
+                        <a id="logo" href="{{ path('home') }}">Beatmatcher</a>
+                    </div>
+                    <button class="nav-toggle" aria-expanded="false" aria-label="Ouvrir le menu">&#9776;</button>
+                    <ul class="nav-items">
                         <li><a href="{{ path('events') }}">Évènements</a></li>
                         <li><a href="{{ path('djs') }}">DJs</a></li>
                         {% if app.user %}
@@ -44,5 +47,15 @@
             <div .container></div>
             {% endblock %}
         </main>
+        <script>
+            const toggle = document.querySelector('.nav-toggle');
+            const navItems = document.querySelector('.nav-items');
+            if (toggle && navItems) {
+                toggle.addEventListener('click', () => {
+                    const isOpen = navItems.classList.toggle('is-open');
+                    toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                });
+            }
+        </script>
     </body>
 </html>

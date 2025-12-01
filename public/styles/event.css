@@ -14,3 +14,10 @@
 .event-show p {
     margin-bottom: 8px;
 }
+
+@media (max-width: 768px) {
+    .event-show {
+        width: 92%;
+        padding: 14px;
+    }
+}

@@ -49,3 +49,10 @@ form button {
     padding: 8px 10px;
     font-size: 0.95rem;
 }
+
+@media (max-width: 768px) {
+    form {
+        width: 92%;
+        margin: 16px auto;
+    }
+}
