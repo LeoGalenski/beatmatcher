@@ -42,17 +42,17 @@
         {% endif %}
       </section>
     </div>
-  <div class='container'>
-    <h2>Mes évènements</h2>
-    <div class="event-grid">
-      <a href="{{ path('event_new') }}" class="card event-card create-card">
+    <div class='container'>
+      <h2>Mes évènements</h2>
+      <div class="event-grid">
+        <a href="{{ path('event_new') }}" class="card event-card create-card">
         <div class="event-title">+ Créer un évènement</div>
-      </a>
-      {% for event in events %}
-        {% include 'event/card.html.twig' with { event: event } %}
-      {% endfor %}
+        </a>
+        {% for event in events %}
+          {% include 'event/card.html.twig' with { event: event } %}
+        {% endfor %}
+      </div>
     </div>
-  </div>
   </div>
 </div>
 {% endblock %}

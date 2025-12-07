@@ -11,7 +11,7 @@
 
     <body class="{% block body_class %}{% endblock %}">
         <header>
-            <nav>
+            <nav class="site-nav {% block nav_class %}{% endblock %}">
                 <div class="nav-container">
                     <div class="nav-left">
                         <a id="logo" href="{{ path('home') }}">Beatmatcher</a>
@@ -44,7 +44,6 @@
 
         <main>
             {% block body %}
-            <div .container></div>
             {% endblock %}
         </main>
         <script>

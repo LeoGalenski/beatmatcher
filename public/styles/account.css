@@ -1,27 +1,27 @@
 .account-page {
-    width: 90%;
-    margin: 20px auto 0;
+    margin-top: 20px;
 }
 
 .account-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 20px;
+    gap: var(--grid-gap);
+    margin: 18px 0 28px;
     justify-content: flex-start;
 }
 
 .account-card {
-    background: #fff;
-    border: 1px solid #e0e0e0;
-    border-radius: 10px;
-    padding: 14px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.08);
-    width: 340px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    flex: 1 1 calc((100% - var(--grid-gap)) / 2);
+    min-width: 280px;
 }
 
 .account-card.wide {
-    width: 100%;
+    flex-basis: 100%;
 }
 
 .account-card h2 {
@@ -38,22 +38,22 @@
 }
 
 .account-actions {
-    margin-top: 8px;
+    margin-top: 10px;
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
 }
 
+.account-events {
+    margin-top: 10px;
+}
+
+.account-events h2 {
+    margin-bottom: 10px;
+}
+
 @media (max-width: 768px) {
-    .account-page {
-        width: 92%;
-    }
-
-    .account-grid {
-        flex-direction: column;
-    }
-
     .account-card {
-        width: 100%;
+        flex: 1 1 100%;
     }
 }

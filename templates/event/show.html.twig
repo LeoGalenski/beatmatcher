@@ -3,12 +3,12 @@
 {% block title %}{{ event.title ?? 'Évènement #' ~ event.id }}{% endblock %}
 
 {% block body %}
-  <div class="container">
+  <div class="event-show">
     <h1>{{ event.title ?? 'Sans titre' }}</h1>
     <p><strong>Date :</strong> {{ event.startsAt|date('d/m/Y H:i') }}</p>
     <p><strong>Lieu :</strong> {{ event.location ?? '—' }}</p>
     <p><strong>Type :</strong> {{ event.type ?? '—' }}</p>
-    <div class="dj-genres">
+    <div class="event-genres">
       {% if event.genres %}
         {% for genre in event.genres|split(',') %}
           <span>{{ genre|trim }}</span>
@@ -24,7 +24,7 @@
       <p>{{ event.notes|nl2br }}</p>
     {% endif %}
     {% if app.user and app.user.id == event.organizer.id %}
-      <div class="account-actions" style="margin-top: 12px;">
+      <div class="account-actions">
         <a href="{{ path('event_edit', { id: event.id }) }}">Éditer cet évènement</a>
       </div>
     {% endif %}

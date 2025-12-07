@@ -3,30 +3,32 @@
 {% block title %}Les DJs{% endblock %}
 
 {% block body %}
-  <div class="container list">
-  <h1>Les DJs</h1>
+  <div class="container">
+    <h1>Les DJs</h1>
     {% if djs is empty %}
       <p>Aucun profil DJ pour l’instant.</p>
     {% else %}
-      {% for dj in djs %}
-        <a href="{{ path('dj_show', { id: dj.id }) }}" class="card">
-          <div class="dj-picture"></div>
-          <div class="dj-profile">
-            <div class="dj-name">{{ dj.stageName ?? 'DJ sans nom' }}</div>
-            <div class="dj-bio">{{ dj.bio ?? 'Aucune bio pour le moment.' }}</div>
-            <div class="dj-genres">
-              {% if dj.genres %}
-                {% for genre in dj.genres|split(',') %}
-                  <span>{{ genre|trim }}</span>
-                {% endfor %}
-              {% else %}
-                <span>Genres non renseignés</span>
-              {% endif %}
+      <div class="card-grid">
+        {% for dj in djs %}
+          <a href="{{ path('dj_show', { id: dj.id }) }}" class="card dj-card">
+            <div class="dj-picture"></div>
+            <div class="dj-profile">
+              <div class="dj-name">{{ dj.stageName ?? 'DJ sans nom' }}</div>
+              <div class="dj-bio">{{ dj.bio ?? 'Aucune bio pour le moment.' }}</div>
+              <div class="dj-genres">
+                {% if dj.genres %}
+                  {% for genre in dj.genres|split(',') %}
+                    <span>{{ genre|trim }}</span>
+                  {% endfor %}
+                {% else %}
+                  <span>Genres non renseignés</span>
+                {% endif %}
+              </div>
+              <div class="dj-location">{{ dj.location ?? 'Localisation inconnue' }}</div>
             </div>
-            <div class="dj-location">{{ dj.location ?? 'Localisation inconnue' }}</div>
-          </div>
-        </a>
-      {% endfor %}
+          </a>
+        {% endfor %}
+      </div>
     {% endif %}
   </div>
 {% endblock %}

@@ -1,11 +1,11 @@
 .dj-show {
-    width: 90%;
+    width: var(--shell-width);
     max-width: 900px;
     margin: 30px auto;
-    background: #fff;
-    border-radius: 16px;
+    background: var(--surface);
+    border-radius: var(--radius);
     padding: 24px;
-    box-shadow: 0 8px 18px rgba(0,0,0,0.10);
+    box-shadow: var(--shadow);
 }
 
 .dj-show__header {
