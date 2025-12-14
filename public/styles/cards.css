@@ -1,5 +1,4 @@
-.card-grid,
-.event-grid {
+.card-grid {
     display: flex;
     flex-wrap: wrap;
     gap: var(--grid-gap);
@@ -7,8 +6,7 @@
     margin-top: 18px;
 }
 
-.card-grid > .card,
-.event-grid > .card {
+.card-grid > .card {
     flex: 1 1 content;
     min-width: 300px;
     max-width: 300px;
@@ -160,15 +158,13 @@
 .event-genres::before { content: "🎵"; }
 
 @media (max-width: 1024px) {
-    .card-grid > .card,
-    .event-grid > .card {
+    .card-grid > .card {
         flex: 1 1 calc((100% - var(--grid-gap)) / 2);
     }
 }
 
 @media (max-width: 640px) {
-    .card-grid > .card,
-    .event-grid > .card {
+    .card-grid > .card {
         flex: 1 1 100%;
     }
 

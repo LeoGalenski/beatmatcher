@@ -3,7 +3,7 @@
 {% block title %}Mon compte{% endblock %}
 
 {% block body %}
-  <div class="container">
+  <div class="container account-page">
     <h1>Mon compte</h1>
 
     <div class="account-grid">
@@ -42,17 +42,20 @@
         {% endif %}
       </section>
     </div>
-    <div class='container'>
+
+    <section class="account-events">
       <h2>Mes évènements</h2>
-      <div class="event-grid">
+      {% if events is empty %}
+        <p>Vous n’avez pas encore créé d’évènement.</p>
+      {% endif %}
+      <div class="card-grid">
         <a href="{{ path('event_new') }}" class="card event-card create-card">
-        <div class="event-title">+ Créer un évènement</div>
+          <div class="event-title">+ Créer un évènement</div>
         </a>
         {% for event in events %}
           {% include 'event/card.html.twig' with { event: event } %}
         {% endfor %}
       </div>
-    </div>
+    </section>
   </div>
-</div>
 {% endblock %}

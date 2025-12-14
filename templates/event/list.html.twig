@@ -6,7 +6,7 @@
     {% if events is empty %}
       <p>Aucun évènement pour l’instant.</p>
     {% endif %}
-    <div class="card-grid event-grid">
+    <div class="card-grid">
       {% if app.user %}
         <a href="{{ path('event_new') }}" class="card event-card create-card">
           <div class="event-title">+ Créer un évènement</div>
