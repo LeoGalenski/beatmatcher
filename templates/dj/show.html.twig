@@ -30,7 +30,21 @@
     </section>
     <section>
       <h2>Liens</h2>
-      <p>{{ dj.links }}</p>
+      {% if djMeta and (djMeta.soundcloud or djMeta.youtube or djMeta.instagram) %}
+        <ul>
+          {% if djMeta.soundcloud %}
+            <li><a href="{{ djMeta.soundcloud }}" target="_blank" rel="noopener">SoundCloud</a></li>
+          {% endif %}
+          {% if djMeta.youtube %}
+            <li><a href="{{ djMeta.youtube }}" target="_blank" rel="noopener">YouTube</a></li>
+          {% endif %}
+          {% if djMeta.instagram %}
+            <li><a href="{{ djMeta.instagram }}" target="_blank" rel="noopener">Instagram</a></li>
+          {% endif %}
+        </ul>
+      {% else %}
+        <p>Aucun lien renseigné.</p>
+      {% endif %}
     </section>
   </div>
 {% endblock %}

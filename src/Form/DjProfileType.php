@@ -16,6 +16,8 @@ final class DjProfileType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $links = $options['links_data'] ?? [];
+
         $builder
             ->add('stageName', TextType::class, [
                 'label' => 'Nom de scène',
@@ -43,6 +45,27 @@ final class DjProfileType extends AbstractType
             ->add('location', TextType::class, [
                 'label' => 'Ville / zone',
                 'required' => false,
+            ])
+            ->add('soundcloud', TextType::class, [
+                'label' => 'SoundCloud',
+                'mapped' => false,
+                'required' => false,
+                'data' => $links['soundcloud'] ?? null,
+                'attr' => ['placeholder' => 'https://soundcloud.com/...'],
+            ])
+            ->add('youtube', TextType::class, [
+                'label' => 'YouTube',
+                'mapped' => false,
+                'required' => false,
+                'data' => $links['youtube'] ?? null,
+                'attr' => ['placeholder' => 'https://youtube.com/...'],
+            ])
+            ->add('instagram', TextType::class, [
+                'label' => 'Instagram',
+                'mapped' => false,
+                'required' => false,
+                'data' => $links['instagram'] ?? null,
+                'attr' => ['placeholder' => 'https://instagram.com/...'],
             ]);
     }
 
@@ -50,6 +73,9 @@ final class DjProfileType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => DjProfile::class,
+            'links_data' => [],
         ]);
+
+        $resolver->setAllowedTypes('links_data', 'array');
     }
 }

@@ -8,10 +8,12 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ODM\MongoDB\DocumentManager;
 use App\Entity\DjProfile;
 use App\Form\DjProfileType;
 use App\Entity\User;
 use App\Repository\DjProfileRepository;
+use App\Document\DjMeta;
 
 final class DjController extends AbstractController
 {
@@ -24,27 +26,54 @@ final class DjController extends AbstractController
     }
 
     #[Route('/djs/{id<\\d+>}', name: 'dj_show', methods: ['GET'])]
-    public function show(DjProfile $djProfile): Response
+    public function show(DjProfile $djProfile, DocumentManager $dm): Response
     {
+        $djMeta = $dm->getRepository(DjMeta::class)->findOneBy([
+            'userId' => (string) $djProfile->getUser()->getId(),
+        ]);
+
         return $this->render('dj/show.html.twig', [
             'dj' => $djProfile,
+            'djMeta' => $djMeta,
         ]);
     }
 
     #[Route('/dj/profile', name: 'dj_profile_edit', methods: ['GET','POST'])]
     #[IsGranted('ROLE_USER')]
-    public function editProfile(Request $request, EntityManagerInterface $em): Response
+    public function editProfile(Request $request, EntityManagerInterface $em, DocumentManager $dm): Response
     {
         /** @var User $user */
         $user = $this->getUser();
         $profile = $user->getDjProfile() ?: (new DjProfile())->setUser($user);
 
-        $form = $this->createForm(DjProfileType::class, $profile);
+        $meta = $dm->getRepository(DjMeta::class)->findOneBy([
+            'userId' => (string) $user->getId(),
+        ]);
+
+        $form = $this->createForm(DjProfileType::class, $profile, [
+            'links_data' => [
+                'soundcloud' => $meta?->getSoundcloud(),
+                'youtube' => $meta?->getYoutube(),
+                'instagram' => $meta?->getInstagram(),
+            ],
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($profile);
             $em->flush();
+
+            $soundcloud = trim((string) $form->get('soundcloud')->getData());
+            $youtube = trim((string) $form->get('youtube')->getData());
+            $instagram = trim((string) $form->get('instagram')->getData());
+
+            $meta = $meta ?: (new DjMeta())->setUserId((string) $user->getId());
+            $meta->setSoundcloud($soundcloud !== '' ? $soundcloud : null);
+            $meta->setYoutube($youtube !== '' ? $youtube : null);
+            $meta->setInstagram($instagram !== '' ? $instagram : null);
+
+            $dm->persist($meta);
+            $dm->flush();
 
             $this->addFlash('success', 'Profil DJ mis à jour.');
 
