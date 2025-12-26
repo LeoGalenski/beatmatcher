@@ -5,7 +5,7 @@ namespace App\Document;
 use Doctrine\ODM\MongoDB\Mapping\Annotations as ODM;
 
 #[ODM\Document(collection: 'dj_meta')]
-class DjMeta
+class DjSocials
 {
     #[ODM\Id]
     private ?string $id = null;

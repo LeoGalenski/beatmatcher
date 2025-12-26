@@ -13,7 +13,7 @@ use App\Entity\DjProfile;
 use App\Form\DjProfileType;
 use App\Entity\User;
 use App\Repository\DjProfileRepository;
-use App\Document\DjMeta;
+use App\Document\DjSocials;
 
 final class DjController extends AbstractController
 {
@@ -28,13 +28,13 @@ final class DjController extends AbstractController
     #[Route('/djs/{id<\\d+>}', name: 'dj_show', methods: ['GET'])]
     public function show(DjProfile $djProfile, DocumentManager $dm): Response
     {
-        $djMeta = $dm->getRepository(DjMeta::class)->findOneBy([
+        $socials = $dm->getRepository(DjSocials::class)->findOneBy([
             'userId' => (string) $djProfile->getUser()->getId(),
         ]);
 
         return $this->render('dj/show.html.twig', [
             'dj' => $djProfile,
-            'djMeta' => $djMeta,
+            'socials' => $socials,
         ]);
     }
 
@@ -46,7 +46,7 @@ final class DjController extends AbstractController
         $user = $this->getUser();
         $profile = $user->getDjProfile() ?: (new DjProfile())->setUser($user);
 
-        $meta = $dm->getRepository(DjMeta::class)->findOneBy([
+        $meta = $dm->getRepository(DjSocials::class)->findOneBy([
             'userId' => (string) $user->getId(),
         ]);
 
@@ -67,7 +67,7 @@ final class DjController extends AbstractController
             $youtube = trim((string) $form->get('youtube')->getData());
             $instagram = trim((string) $form->get('instagram')->getData());
 
-            $meta = $meta ?: (new DjMeta())->setUserId((string) $user->getId());
+            $meta = $meta ?: (new DjSocials())->setUserId((string) $user->getId());
             $meta->setSoundcloud($soundcloud !== '' ? $soundcloud : null);
             $meta->setYoutube($youtube !== '' ? $youtube : null);
             $meta->setInstagram($instagram !== '' ? $instagram : null);
