@@ -96,6 +96,6 @@ final class EventController extends AbstractController
 
         $this->addFlash('success', 'Évènement supprimé.');
 
-        return $this->redirectToRoute('event_index');
+        return $this->redirectToRoute('account_dashboard');
     }
 }
