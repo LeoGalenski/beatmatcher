@@ -20,7 +20,7 @@
 
     <form method="post" action="{{ path('event_delete', { id: event.id }) }}" onsubmit="return confirm('Supprimer cet évènement ?');">
       <input type="hidden" name="_token" value="{{ csrf_token('delete_event_' ~ event.id) }}">
-      <button type="submit">Supprimer cet évènement</button>
+      <button type="submit" class='deleteEvent'>Supprimer cet évènement</button>
     </form>
   </div>
 {% endblock %}

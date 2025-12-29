@@ -86,3 +86,7 @@ form .form-actions a:hover {
         margin: 16px auto;
     }
 }
+
+.deleteEvent {
+    margin-top: 5px;
+}

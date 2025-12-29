@@ -3,6 +3,7 @@
 {% block title %}{{ dj.stageName ?? 'Profil DJ' }}{% endblock %}
 
 {% block body %}
+
   <div class="dj-show">
     <div class="dj-show__header">
       <div class="dj-avatar">
@@ -10,39 +11,37 @@
       </div>
       <div class="dj-meta">
         <h1>{{ dj.stageName ?? 'Profil DJ' }}</h1>
+        <p>{{ dj.location ?? '—' }}</p>
+        <p>{{ dj.baseRate ?? '—' }}€</p>
         <div class="dj-genres">
           {% if dj.genres %}
             {% for genre in dj.genres|split(',') %}
               <span>{{ genre|trim }}</span>
             {% endfor %}
-          {% else %}
-            <span>Genres non renseignés</span>
           {% endif %}
         </div>
-        <p><strong>Localisation :</strong> {{ dj.location ?? '—' }}</p>
-        <p><strong>Cachet indicatif :</strong> {{ dj.baseRate ?? '—' }}</p>
+        {% if socials and (socials.soundcloud or socials.youtube or socials.instagram) %}
+        <div class="dj-socials">
+          <ul>
+            {% if socials.soundcloud %}
+              <li class='icon'><a href="{{ socials.soundcloud }}" target="_blank" rel="noopener"><img src="{{ asset('images/icon_soundcloud.png') }}" width="40px" height="40px"></a></li>
+            {% endif %}
+            {% if socials.youtube %}
+              <li class='icon'><a href="{{ socials.youtube }}" target="_blank" rel="noopener"><img src="{{ asset('images/icon_youtube.png') }}" width="40px" height="40px"></a></li>
+            {% endif %}
+            {% if socials.instagram %}
+              <li class='icon'><a href="{{ socials.instagram }}" target="_blank" rel="noopener"><img src="{{ asset('images/icon_instagram.png') }}" width="40px" height="40px"></a></li>
+            {% endif %}
+          </ul>
+        </div>
+    {% endif %}
       </div>
     </div>
 
     <section>
-      <h2>Bio</h2>
+      <h2>À propos</h2>
       <p>{{ dj.bio ?? 'Aucune biographie pour le moment.' }}</p>
     </section>
-    {% if socials and (socials.soundcloud or socials.youtube or socials.instagram) %}
-      <section>
-        <h2>Liens</h2>
-        <ul>
-          {% if socials.soundcloud %}
-            <li><a href="{{ socials.soundcloud }}" target="_blank" rel="noopener">SoundCloud</a></li>
-          {% endif %}
-          {% if socials.youtube %}
-            <li><a href="{{ socials.youtube }}" target="_blank" rel="noopener">YouTube</a></li>
-          {% endif %}
-          {% if socials.instagram %}
-            <li><a href="{{ socials.instagram }}" target="_blank" rel="noopener">Instagram</a></li>
-          {% endif %}
-        </ul>
-      </section>
-    {% endif %}
-  </div>
+
+    
 {% endblock %}
