@@ -38,6 +38,9 @@ class DjProfile
     #[ORM\Column(name: 'location', type: 'string', length: 120, nullable: true)]
     private ?string $location = null;
 
+    #[ORM\Column(name: 'photo_data', type: Types::BLOB, nullable: true, columnDefinition: 'LONGBLOB')]
+    private $photoData = null;
+
     #[ORM\Column(name: 'links', type: 'json', nullable: true)]
     private ?array $links = null;
 
@@ -118,6 +121,18 @@ class DjProfile
     public function setLocation(?string $location): static
     {
         $this->location = $location;
+
+        return $this;
+    }
+
+    public function getPhotoData(): mixed
+    {
+        return $this->photoData;
+    }
+
+    public function setPhotoData(mixed $photoData): static
+    {
+        $this->photoData = $photoData;
 
         return $this;
     }

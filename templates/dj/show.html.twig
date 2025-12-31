@@ -7,7 +7,7 @@
   <div class="dj-show">
     <div class="dj-show__header">
       <div class="dj-avatar">
-        <img src="https://via.placeholder.com/200x200?text=DJ" alt="Photo de {{ dj.stageName ?? 'DJ' }}">
+        <img src="{{ path('dj_photo', { id: dj.id }) }}" alt="Photo de {{ dj.stageName ?? 'DJ' }}">
       </div>
       <div class="dj-meta">
         <h1>{{ dj.stageName ?? 'Profil DJ' }}</h1>

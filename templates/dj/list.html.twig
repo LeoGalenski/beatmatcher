@@ -11,7 +11,7 @@
       <div class="card-grid">
         {% for dj in djs %}
           <a href="{{ path('dj_show', { id: dj.id }) }}" class="card dj-card">
-            <div class="dj-picture"></div>
+            <div class="dj-picture" style="background-image: url('{{ path('dj_photo', { id: dj.id }) }}');"></div>
             <div class="dj-profile">
               <div class="dj-name">{{ dj.stageName ?? 'DJ sans nom' }}</div>
               <div class="dj-bio">{{ dj.bio ?? 'Aucune bio pour le moment.' }}</div>

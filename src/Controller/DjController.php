@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -38,6 +39,21 @@ final class DjController extends AbstractController
         ]);
     }
 
+    #[Route('/djs/{id<\\d+>}/photo', name: 'dj_photo', methods: ['GET'])]
+    public function photo(DjProfile $djProfile): Response
+    {
+        $photoData = $djProfile->getPhotoData();
+
+        if ($photoData) {
+            $content = is_resource($photoData) ? stream_get_contents($photoData) : $photoData;
+            $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($content) ?: 'image/jpeg';
+
+            return new Response($content, 200, ['Content-Type' => $mime]);
+        }
+
+        return $this->file($this->getParameter('kernel.project_dir') . '/public/images/defaultPicture.jpg');
+    }
+
     #[Route('/dj/profile', name: 'dj_profile_edit', methods: ['GET','POST'])]
     #[IsGranted('ROLE_USER')]
     public function editProfile(Request $request, EntityManagerInterface $em, DocumentManager $dm): Response
@@ -60,6 +76,13 @@ final class DjController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            /** @var UploadedFile|null $photoFile */
+            $photoFile = $form->get('photoFile')->getData();
+
+            if ($photoFile instanceof UploadedFile) {
+                $profile->setPhotoData(file_get_contents($photoFile->getPathname()));
+            }
+
             $em->persist($profile);
             $em->flush();
 
