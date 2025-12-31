@@ -50,6 +50,34 @@ form button:hover {
     background: #0f1b33;
 }
 
+.select-card {
+    position: relative;
+    cursor: pointer;
+}
+
+.select-card.event-card {
+    padding: 0;
+}
+
+.select-card input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.select-card .select-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    padding: 18px;
+    border-radius: var(--radius);
+}
+
+.select-card input[type="radio"]:checked + .select-body {
+    background: #d7e8ff;
+}
+
 form .form-actions {
     display: flex;
     gap: 10px;

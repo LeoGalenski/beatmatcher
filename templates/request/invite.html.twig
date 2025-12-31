@@ -6,22 +6,40 @@
   <div class="container">
     <h1>Inviter un DJ</h1>
     {% if events is empty %}
-    <div class="account-actions">
-      <p>Vous n'avez pas d’évènement.</p>
-      <a href="{{ path('event_new') }}">Créer un évènement</a>
-    </div>
+      <div class="account-actions">
+        <p>Vous n'avez pas d’évènement.</p>
+        <a href="{{ path('event_new') }}">Créer un évènement</a>
+      </div>
     {% else %}
       <p>Sélectionnez un évènement :</p>
-      <ul>
-        {% for event in events %}
-          <li>
-            <form method="post" action="{{ path('request_invite', { id: event.id }) }}">
-              <input type="hidden" name="dj_profile_id" value="{{ djId }}">
-              <button type="submit">Inviter pour “{{ event.title ?? 'Sans titre' }}”</button>
-            </form>
-          </li>
-        {% endfor %}
-      </ul>
+      <form method="post" action="{{ path('invite_submit', { id: djId }) }}">
+        <div class="card-grid">
+          {% for event in events %}
+            <label class="card event-card select-card">
+              <input type="radio" name="event_id" value="{{ event.id }}" required>
+              <div class="select-body">
+                <div class="event-title">{{ event.title ?? 'Sans titre' }}</div>
+                {% if event.startsAt %}
+                  <div class="event-meta event-date">{{ event.startsAt|date('d/m/Y H:i') }}</div>
+                {% endif %}
+                {% if event.location %}
+                  <div class="event-meta event-location">{{ event.location }}</div>
+                {% endif %}
+                <div class="event-genres">
+                  {% if event.genres %}
+                    {% for genre in event.genres|split(',') %}
+                      <span>{{ genre|trim }}</span>
+                    {% endfor %}
+                  {% else %}
+                    <span>Genres non renseignés</span>
+                  {% endif %}
+                </div>
+              </div>
+            </label>
+          {% endfor %}
+        </div>
+        <button type="submit">Envoyer l’invitation</button>
+      </form>
     {% endif %}
   </div>
 {% endblock %}

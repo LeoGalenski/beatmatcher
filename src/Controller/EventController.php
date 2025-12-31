@@ -22,10 +22,10 @@ final class EventController extends AbstractController
         ]);
     }
 
-    #[Route('/events/{id<\\d+>}', name: 'event_show', methods: ['GET'])]
+    #[Route('/events/{id<\\d+>}', name: 'event_details', methods: ['GET'])]
     public function show(Event $event): Response
     {
-        return $this->render('event/show.html.twig', [
+        return $this->render('event/details.html.twig', [
             'event' => $event,
         ]);
     }
@@ -44,7 +44,7 @@ final class EventController extends AbstractController
             $em->persist($event);
             $em->flush();
 
-            return $this->redirectToRoute('event_show', ['id' => $event->getId()]);
+            return $this->redirectToRoute('event_details', ['id' => $event->getId()]);
         }
 
         return $this->render('event/new.html.twig', [
@@ -69,7 +69,7 @@ final class EventController extends AbstractController
 
             $this->addFlash('success', 'Évènement mis à jour.');
 
-            return $this->redirectToRoute('event_show', ['id' => $event->getId()]);
+            return $this->redirectToRoute('event_details', ['id' => $event->getId()]);
         }
 
         return $this->render('event/edit.html.twig', [

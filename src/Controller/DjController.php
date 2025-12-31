@@ -26,14 +26,14 @@ final class DjController extends AbstractController
         ]);
     }
 
-    #[Route('/djs/{id<\\d+>}', name: 'dj_show', methods: ['GET'])]
+    #[Route('/djs/{id<\\d+>}', name: 'dj_profile', methods: ['GET'])]
     public function show(DjProfile $djProfile, DocumentManager $dm): Response
     {
         $socials = $dm->getRepository(DjSocials::class)->findOneBy([
             'userId' => (string) $djProfile->getUser()->getId(),
         ]);
 
-        return $this->render('dj/show.html.twig', [
+        return $this->render('dj/profile.html.twig', [
             'dj' => $djProfile,
             'socials' => $socials,
         ]);

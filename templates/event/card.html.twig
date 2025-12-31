@@ -1,4 +1,4 @@
-<a href="{{ path('event_show', { id: event.id }) }}" class="card">
+<a href="{{ path('event_details', { id: event.id }) }}" class="card">
   <div class="event-card">
     <div class="event-title">{{ event.title ?? 'Sans titre' }}</div>
     {% if event.type %}<div class="event-meta event-type">{{ event.type }}</div>{% endif %}

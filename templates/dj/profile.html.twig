@@ -44,7 +44,7 @@
     </section>
 
     
-      {% if is_granted('ROLE_USER') %}
+      {% if app.user and dj.user.id != app.user.id %}
         <div class="account-actions"><a href="{{ path('invite', { id: dj.id }) }}">Contacter ce DJ</a></div>
       {% endif %}
 {% endblock %}
