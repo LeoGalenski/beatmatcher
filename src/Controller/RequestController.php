@@ -2,12 +2,26 @@
 // src/Controller/RequestController.php
 namespace App\Controller;
 
+use App\Repository\EventRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class RequestController extends AbstractController
 {
+    #[Route('/djs/{id<\\d+>}/invite', name: 'invite', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+    public function inviteForm(int $id, EventRepository $events): Response
+    {
+        $user = $this->getUser();
+
+        return $this->render('request/invite.html.twig', [
+            'djId' => $id,
+            'events' => $events->findByOrganizer($user),
+        ]);
+    }
+
     #[Route('/events/{id<\\d+>}/invite', name: 'request_invite', methods: ['POST'])]
     public function invite(int $id): Response
     {

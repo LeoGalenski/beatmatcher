@@ -20,8 +20,6 @@
                   {% for genre in dj.genres|split(',') %}
                     <span>{{ genre|trim }}</span>
                   {% endfor %}
-                {% else %}
-                  <span>Genres non renseignés</span>
                 {% endif %}
               </div>
               <div class="dj-location">{{ dj.location ?? 'Localisation inconnue' }}</div>

@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inviter un DJ{% endblock %}
+
+{% block body %}
+  <div class="container">
+    <h1>Inviter un DJ</h1>
+    {% if events is empty %}
+    <div class="account-actions">
+      <p>Vous n'avez pas d’évènement.</p>
+      <a href="{{ path('event_new') }}">Créer un évènement</a>
+    </div>
+    {% else %}
+      <p>Sélectionnez un évènement :</p>
+      <ul>
+        {% for event in events %}
+          <li>
+            <form method="post" action="{{ path('request_invite', { id: event.id }) }}">
+              <input type="hidden" name="dj_profile_id" value="{{ djId }}">
+              <button type="submit">Inviter pour “{{ event.title ?? 'Sans titre' }}”</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+{% endblock %}

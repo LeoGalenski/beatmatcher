@@ -44,4 +44,7 @@
     </section>
 
     
+      {% if is_granted('ROLE_USER') %}
+        <div class="account-actions"><a href="{{ path('invite', { id: dj.id }) }}">Contacter ce DJ</a></div>
+      {% endif %}
 {% endblock %}
