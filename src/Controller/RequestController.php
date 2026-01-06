@@ -3,7 +3,8 @@
 namespace App\Controller;
 
 use App\Repository\EventRepository;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractControluse Symfony\Component\HttpFoundation\Request;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -55,7 +56,6 @@ final class RequestController extends AbstractController
     {
         // DJ -> orga
         return $this->redirectToRoute('event_details', ['id' => $id]);
-'id' => $id]);
     }
 
     #[Route('/requests/{id<\\d+>}/accept', name: 'request_accept', methods: ['POST'])]
