@@ -12,7 +12,7 @@
       </div>
     {% else %}
       <p>Sélectionnez un évènement :</p>
-      <form method="post" action="{{ path('invite_submit', { id: djId }) }}">
+      {{ form_start(form, { action: path('invite', { id: djId }) }) }}
         <div class="card-grid">
           {% for event in events %}
             <label class="card event-card select-card">
@@ -38,8 +38,9 @@
             </label>
           {% endfor %}
         </div>
+        {{ form_row(form.message) }}
         <button type="submit">Envoyer l’invitation</button>
-      </form>
+      {{ form_end(form) }}
     {% endif %}
   </div>
 {% endblock %}
