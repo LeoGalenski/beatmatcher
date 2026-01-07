@@ -2,7 +2,12 @@
 // src/Controller/RequestController.php
 namespace App\Controller;
 
+use App\Entity\EventRequest;
+use App\Entity\DjProfile;
+use App\Entity\User;
+use App\Form\EventRequestType;
 use App\Repository\EventRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -11,44 +16,44 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class RequestController extends AbstractController
 {
-    #[Route('/djs/{id<\\d+>}/invite', name: 'invite', methods: ['GET'])]
+    #[Route('/djs/{id<\\d+>}/invite', name: 'invite', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
-    public function inviteForm(int $id, EventRepository $events): Response
+    public function invite(DjProfile $djProfile, Request $request, EventRepository $events, EntityManagerInterface $em): Response
     {
         $user = $this->getUser();
+        $eventRequest = new EventRequest();
+        $form = $this->createForm(EventRequestType::class, $eventRequest);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $eventId = $request->request->get('event_id');
+            if (!$eventId) {
+                $this->addFlash('error', 'Sélectionne un évènement.');
+            } else {
+                $event = $events->find($eventId);
+                if ($event === null || $event->getOrganizer() !== $user) {
+                    throw $this->createAccessDeniedException();
+                }
+
+                $eventRequest->setEvent($event);
+                $eventRequest->setDjProfile($djProfile);
+                $eventRequest->setDirection('organizer_to_dj');
+                $eventRequest->setStatus('pending');
+
+                $em->persist($eventRequest);
+                $em->flush();
+
+                $this->addFlash('success', 'Invitation envoyée.');
+
+                return $this->redirectToRoute('event_details', ['id' => $event->getId()]);
+            }
+        }
 
         return $this->render('request/invite.html.twig', [
-            'djId' => $id,
+            'djId' => $djProfile->getId(),
             'events' => $events->findByOrganizer($user),
+            'form' => $form->createView(),
         ]);
-    }
-
-    #[Route('/djs/{id<\\d+>}/invite', name: 'invite_submit', methods: ['POST'])]
-    #[IsGranted('ROLE_USER')]
-    public function inviteSubmit(int $id, Request $request, EventRepository $events): Response
-    {
-        $eventId = $request->request->get('event_id');
-        if (!$eventId) {
-            $this->addFlash('error', 'Sélectionne un évènement.');
-            return $this->redirectToRoute('invite', ['id' => $id]);
-        }
-
-        $event = $events->find($eventId);
-        if ($event === null || $event->getOrganizer() !== $this->getUser()) {
-            throw $this->createAccessDeniedException();
-        }
-
-        // TODO: créer la demande (EventRequest) pour ce DJ.
-        $this->addFlash('success', 'Invitation envoyée.');
-
-             return $this->redirectToRoute('event_details', ['id' => $event->getId()]);
-    }
-
-    #[Route('/events/{id<\\d+>}/invite', name: 'request_invite', methods: ['POST'])]
-    public function invite(int $id): Response
-    {
-        // orga -> DJ (param dj_profile_id)
-        return $this->redirectToRoute('event_details', ['id' => $id]);
     }
 
     #[Route('/events/{id<\\d+>}/apply', name: 'request_apply', methods: ['POST'])]
