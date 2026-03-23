@@ -6,8 +6,10 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
+// Contrôleur de la homepage
 final class HomeController extends AbstractController
 {
+    // Route landing
     #[Route('/', name: 'home', methods: ['GET'])]
     public function home(): Response
     {
