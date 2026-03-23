@@ -16,8 +16,10 @@ use App\Entity\User;
 use App\Repository\DjProfileRepository;
 use App\Document\DjSocials;
 
+// Contrôleur pour DJ
 final class DjController extends AbstractController
 {
+    // Page des DJ
     #[Route('/djs', name: 'djs', methods: ['GET'])]
     public function index(DjProfileRepository $profiles): Response
     {
@@ -26,6 +28,7 @@ final class DjController extends AbstractController
         ]);
     }
 
+    // Détails d'un DJ
     #[Route('/djs/{id<\\d+>}', name: 'dj_profile', methods: ['GET'])]
     public function show(DjProfile $djProfile, DocumentManager $dm): Response
     {
@@ -39,6 +42,7 @@ final class DjController extends AbstractController
         ]);
     }
 
+    // Renvoie l'image par défaut ou stockée
     #[Route('/djs/{id<\\d+>}/photo', name: 'dj_photo', methods: ['GET'])]
     public function photo(DjProfile $djProfile): Response
     {
@@ -54,14 +58,17 @@ final class DjController extends AbstractController
         return $this->file($this->getParameter('kernel.project_dir') . '/public/images/defaultPicture.jpg');
     }
 
-    #[Route('/dj/profile', name: 'dj_profile_edit', methods: ['GET','POST'])]
+    // Créer/modifier un profil DJ
+    #[Route('/dj/profile', name: 'dj_profile_edit', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
+
     public function editProfile(Request $request, EntityManagerInterface $em, DocumentManager $dm): Response
     {
         /** @var User $user */
         $user = $this->getUser();
         $profile = $user->getDjProfile() ?: (new DjProfile())->setUser($user);
 
+        // MongoDB : Socials
         $meta = $dm->getRepository(DjSocials::class)->findOneBy([
             'userId' => (string) $user->getId(),
         ]);
@@ -76,9 +83,12 @@ final class DjController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+
+            // Upload d'un nouveau fichier via le formulaire
             /** @var UploadedFile|null $photoFile */
             $photoFile = $form->get('photoFile')->getData();
 
+            // Si nouvel upload, écrase le fichier existant
             if ($photoFile instanceof UploadedFile) {
                 $profile->setPhotoData(file_get_contents($photoFile->getPathname()));
             }
@@ -90,6 +100,7 @@ final class DjController extends AbstractController
             $youtube = trim((string) $form->get('youtube')->getData());
             $instagram = trim((string) $form->get('instagram')->getData());
 
+            // MongoDB : Socials
             $meta = $meta ?: (new DjSocials())->setUserId((string) $user->getId());
             $meta->setSoundcloud($soundcloud !== '' ? $soundcloud : null);
             $meta->setYoutube($youtube !== '' ? $youtube : null);

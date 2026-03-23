@@ -12,9 +12,12 @@ use App\Entity\Event;
 use App\Form\EventType;
 use App\Repository\EventRepository;
 
+// Contrôleur pour Events
 final class EventController extends AbstractController
 {
+    // Page des events
     #[Route('/events', name: 'events', methods: ['GET'])]
+
     public function index(EventRepository $events): Response
     {
         return $this->render('event/list.html.twig', [
@@ -22,7 +25,9 @@ final class EventController extends AbstractController
         ]);
     }
 
+    // Détails d'un Event
     #[Route('/events/{id<\\d+>}', name: 'event_details', methods: ['GET'])]
+
     public function show(Event $event): Response
     {
         return $this->render('event/details.html.twig', [
@@ -30,20 +35,21 @@ final class EventController extends AbstractController
         ]);
     }
 
+    // Créer un event
     #[Route('/events/new', name: 'event_new', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
+
     public function new(Request $request, EntityManagerInterface $em): Response
     {
         $event = new Event();
         $event->setOrganizer($this->getUser());
-
         $form = $this->createForm(EventType::class, $event);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($event);
             $em->flush();
-
+            $this->addFlash('success', 'Évènement créé');
             return $this->redirectToRoute('event_details', ['id' => $event->getId()]);
         }
 
@@ -52,11 +58,13 @@ final class EventController extends AbstractController
         ]);
     }
 
-    #[Route('/events/{id<\\d+>}/edit', name: 'event_edit', methods: ['GET','POST'])]
+    // Modifier un event
+    #[Route('/events/{id<\\d+>}/edit', name: 'event_edit', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
+
     public function edit(Event $event, Request $request, EntityManagerInterface $em): Response
     {
-        // Simple ownership check: only the organizer can edit
+        // Vérifier que user est l'organisateur
         if ($event->getOrganizer() !== $this->getUser()) {
             throw $this->createAccessDeniedException();
         }
@@ -66,9 +74,7 @@ final class EventController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
-
-            $this->addFlash('success', 'Évènement mis à jour.');
-
+            $this->addFlash('success', 'Évènement mis à jour');
             return $this->redirectToRoute('event_details', ['id' => $event->getId()]);
         }
 
@@ -78,24 +84,26 @@ final class EventController extends AbstractController
         ]);
     }
 
+    // Supprimer un event
     #[Route('/events/{id<\\d+>}/delete', name: 'event_delete', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
+
     public function delete(Event $event, Request $request, EntityManagerInterface $em): Response
     {
+        // Vérifier que user est l'organisateur
         if ($event->getOrganizer() !== $this->getUser()) {
             throw $this->createAccessDeniedException();
         }
 
+        // Vérifier le token CSRF avant suppression
         $submittedToken = $request->request->get('_token');
-        if (!$this->isCsrfTokenValid('delete_event_'.$event->getId(), $submittedToken)) {
+        if (!$this->isCsrfTokenValid('delete_event_' . $event->getId(), $submittedToken)) {
             throw $this->createAccessDeniedException('Jeton CSRF invalide.');
         }
 
         $em->remove($event);
         $em->flush();
-
         $this->addFlash('success', 'Évènement supprimé.');
-
         return $this->redirectToRoute('account_dashboard');
     }
 }
