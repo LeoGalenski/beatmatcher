@@ -5,18 +5,33 @@ namespace App\Controller;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Entity\User;
+use App\Repository\EventRequestRepository;
 
+// Contrôleur des notifications
 final class NotificationsController extends AbstractController
 {
+    // Page des notifications
     #[Route('/notifications', name: 'notifications', methods: ['GET'])]
-    public function list(): Response
+    #[IsGranted('ROLE_USER')]
+
+    public function home(EventRequestRepository $requests): Response
     {
-        return $this->render('notifications/index.html.twig');
+        /** @var User $user */
+        $user = $this->getUser();
+        $djProfile = $user->getDjProfile();
+
+        // Candidatures DJ reçues sur mes évènements
+        $pendingApplications = $requests->findPendingApplicationsForOrganizer($user);
+
+        // Invitations reçues sur mon profil DJ
+        $pendingInvitations = $djProfile ? $requests->findPendingInvitationsForDjProfile($djProfile) : [];
+
+        return $this->render('request/notifications.twig', [
+            'pendingApplications' => $pendingApplications,
+            'pendingInvitations' => $pendingInvitations,
+        ]);
     }
 
-    #[Route('/notifications/mark-all-read', name: 'notifications_mark_all', methods: ['POST'])]
-    public function markAll(): Response
-    {
-        return new Response('ok');
-    }
 }

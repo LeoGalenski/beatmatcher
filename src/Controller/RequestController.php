@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\Entity\EventRequest;
 use App\Entity\DjProfile;
+use App\Entity\Event;
+use App\Entity\User;
 use App\Form\EventRequestType;
 use App\Repository\EventRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -13,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-// Contrôleur Requêtes
+// Contrôleur invitations / candidatures
 final class RequestController extends AbstractController
 {
     // Inviter un DJ (Organisateur -> DJ)
@@ -23,8 +25,8 @@ final class RequestController extends AbstractController
     public function invite(DjProfile $djProfile, Request $request, EventRepository $events, EntityManagerInterface $em): Response
     {
         $user = $this->getUser();
-        $eventRequest = new EventRequest();
-        $form = $this->createForm(EventRequestType::class, $eventRequest);
+        $invitation = new EventRequest();
+        $form = $this->createForm(EventRequestType::class, $invitation);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -39,12 +41,12 @@ final class RequestController extends AbstractController
                     throw $this->createAccessDeniedException();
                 }
 
-                $eventRequest->setEvent($event);
-                $eventRequest->setDjProfile($djProfile);
-                $eventRequest->setDirection('organizer_to_dj');
-                $eventRequest->setStatus('pending');
+                $invitation->setEvent($event);
+                $invitation->setDjProfile($djProfile);
+                $invitation->setType(EventRequest::TYPE_INVITATION);
+                $invitation->setStatus(EventRequest::STATUS_PENDING);
 
-                $em->persist($eventRequest);
+                $em->persist($invitation);
                 $em->flush();
 
                 $this->addFlash('success', 'Invitation envoyée.');
@@ -60,16 +62,44 @@ final class RequestController extends AbstractController
         ]);
     }
 
-    // Envoyer une demande (DJ -> Organisateur)
-    #[Route('/events/{id<\\d+>}/apply', name: 'request_apply', methods: ['POST'])]
+    // Candidater à un évènement (DJ -> Organisateur)
+    #[Route('/events/{id<\\d+>}/apply', name: 'request_apply', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
 
-    public function apply(int $id): Response
+    public function apply(Event $event, Request $request, EntityManagerInterface $em): Response
     {
-        return $this->redirectToRoute('event_details', ['id' => $id]);
+        /** @var User $user */
+        $user = $this->getUser();
+        $djProfile = $user->getDjProfile();
+        
+        if (!$djProfile) {
+            throw $this->createAccessDeniedException();
+        }
+        $application = new EventRequest();
+        $form = $this->createForm(EventRequestType::class, $application);
+        $form->handleRequest($request);
+        
+        if ($form->isSubmitted() && $form->isValid()) {
+            $application->setEvent($event);
+            $application->setDjProfile($djProfile);
+            $application->setType(EventRequest::TYPE_APPLICATION);
+            $application->setStatus(EventRequest::STATUS_PENDING);
+            
+            $em->persist($application);
+            $em->flush();
+
+            $this->addFlash('success', 'Demande envoyée.');
+
+            return $this->redirectToRoute('event_details', ['id' => $event->getId()]);
+        }
+        
+        return $this->render('request/apply.html.twig', [
+            'event' => $event,
+            'form' => $form->createView(),
+        ]);
     }
 
-    // Accepter une demande (DJ & Organisateur)
+    // Accepter une invitation ou une candidature
     #[Route('/requests/{id<\\d+>}/accept', name: 'request_accept', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
 
@@ -78,7 +108,7 @@ final class RequestController extends AbstractController
         return $this->redirectToRoute('account_dashboard');
     }
 
-    // Refuser une demande (DJ & Organisateur)
+    // Refuser une invitation ou une candidature
     #[Route('/requests/{id<\\d+>}/refuse', name: 'request_refuse', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
     public function refuse(int $id): Response

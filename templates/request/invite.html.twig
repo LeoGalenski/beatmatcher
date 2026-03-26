@@ -7,12 +7,12 @@
     <h1>Inviter un DJ</h1>
     {% if events is empty %}
       <div class="account-actions">
-        <p>Vous n'avez pas d’évènement.</p>
+        <p>Sélectionnez un évènement :</p>
         <a href="{{ path('event_new') }}">Créer un évènement</a>
       </div>
     {% else %}
-      <p>Sélectionnez un évènement :</p>
       {{ form_start(form, { action: path('invite', { id: djId }) }) }}
+      <p>Sélectionnez un évènement :</p>
         <div class="card-grid">
           {% for event in events %}
             <label class="card event-card select-card">
@@ -38,8 +38,11 @@
             </label>
           {% endfor %}
         </div>
-        {{ form_row(form.message) }}
-        <button type="submit">Envoyer l’invitation</button>
+
+      {{ form_errors(form) }}
+      {{ form_row(form.message) }}
+
+      <button type="submit">Envoyer l'invitation</button>
       {{ form_end(form) }}
     {% endif %}
   </div>

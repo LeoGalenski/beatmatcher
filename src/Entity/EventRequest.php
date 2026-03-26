@@ -6,11 +6,18 @@ namespace App\Entity;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use App\Repository\EventRequestRepository;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: EventRequestRepository::class)]
 #[ORM\Table(name: 'event_requests')]
 class EventRequest
 {
+    public const TYPE_INVITATION = 'invitation';
+    public const TYPE_APPLICATION = 'application';
+    public const STATUS_PENDING = 'pending';
+    public const STATUS_ACCEPTED = 'accepted';
+    public const STATUS_REFUSED = 'refused';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: 'id', type: 'bigint')]
@@ -24,8 +31,8 @@ class EventRequest
     #[ORM\JoinColumn(name: 'event_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
     private Event $event;
 
-    #[ORM\Column(name: 'direction', type: 'string', length: 10, nullable: true)]
-    private ?string $direction = null;
+    #[ORM\Column(name: 'direction', type: 'string', length: 100, nullable: true)]
+    private ?string $type = null;
 
     #[ORM\Column(name: 'message', type: 'text', nullable: true)]
     private ?string $message = null;
@@ -46,14 +53,14 @@ class EventRequest
         return $this->id;
     }
 
-    public function getDirection(): ?string
+    public function getType(): ?string
     {
-        return $this->direction;
+        return $this->type;
     }
 
-    public function setDirection(?string $direction): static
+    public function setType(?string $type): static
     {
-        $this->direction = $direction;
+        $this->type = $type;
 
         return $this;
     }

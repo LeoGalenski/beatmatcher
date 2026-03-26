@@ -199,6 +199,20 @@ p {
     cursor: pointer;
 }
 
+.nav-bell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nav-bell svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
+
+
+
 @media (max-width: 900px) {
     body {
         font-size: 0.98rem;

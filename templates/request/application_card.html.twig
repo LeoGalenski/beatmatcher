@@ -1,0 +1,14 @@
+<article class="card">
+  <h3>{{ notification.djProfile.stageName ?? 'DJ sans nom' }}</h3>
+  <p>se propose pour votre évènement</p>
+  
+  <strong>{{ notification.event.title }}</strong>
+
+  {% if notification.message %}
+    <p>{{ notification.message }}</p>
+  {% endif %}
+
+  {% if notification.createdAt %}
+{#    <p><small>{{ notification.createdAt|date('d/m/Y H:i') }}</small></p> #}
+  {% endif %}
+</article>

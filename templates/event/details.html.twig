@@ -28,5 +28,9 @@
         <a href="{{ path('event_edit', { id: event.id }) }}">Éditer cet évènement</a>
       </div>
     {% endif %}
+
+    {% if app.user and app.user.id != event.organizer.id and app.user.djProfile %}
+    <div class="account-actions"><a href="{{ path('request_apply', { id: event.id }) }}">Postuler</a></div>
+    {% endif %}
   </div>
 {% endblock %}
