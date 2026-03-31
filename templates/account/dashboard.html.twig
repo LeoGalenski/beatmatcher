@@ -1,61 +1,25 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Mon compte{% endblock %}
+{% block title %}Mon espace{% endblock %}
 
 {% block body %}
-  <div class="container account-page">
-    <h1>Mon compte</h1>
 
-    <div class="account-grid">
-      <section class="account-card">
-        <h2>Mes infos</h2>
-        <ul>
-          <li>Email : {{ user.email }}</li>
-          <li>Prénom : {{ user.firstname ?? '—' }}</li>
-          <li>Nom : {{ user.lastname ?? '—' }}</li>
-          <li>Ville : {{ user.city ?? '—' }}</li>
-          <li>Pays : {{ user.country ?? '—' }}</li>
-        </ul>
-        <div class="account-actions">
-          <a href="{{ path('account_edit') }}">Modifier mon profil</a>
-        </div>
-      </section>
+<div class="container">
 
-      <section class="account-card">
-        <h2>Mon profil DJ</h2>
-        {% if not djProfile %}
-          <p>Vous n’avez pas encore de profil DJ.</p>
-          <div class="account-actions">
-            <a href="{{ path('dj_profile_edit') }}">Créer / compléter mon profil DJ</a>
-          </div>
-        {% else %}
-          <ul>
-            <li>Nom de scène : {{ djProfile.stageName ?? '—' }}</li>
-            <li>Genres : {{ djProfile.genres ?? '—' }}</li>
-            <li>Ville : {{ djProfile.location ?? '—' }}</li>
-            <li>Cachet : {{ djProfile.baseRate ?? '—' }}</li>
-            <li>Bio : {{ djProfile.bio ?? '—' }}</li>
-          </ul>
-          <div class="account-actions">
-            <a href="{{ path('dj_profile_edit') }}">Modifier mon profil DJ</a>
-          </div>
-        {% endif %}
-      </section>
-    </div>
+  <h1>Mon espace</h1>
 
-    <section class="account-events">
-      <h2>Mes évènements</h2>
-      {% if events is empty %}
-        <p>Vous n’avez pas encore créé d’évènement.</p>
-      {% endif %}
-      <div class="card-grid">
-        <a href="{{ path('event_new') }}" class="card event-card create-card">
-          <div class="event-title">+ Créer un évènement</div>
-        </a>
-        {% for event in events %}
-          {% include 'event/card.html.twig' with { event: event } %}
-        {% endfor %}
-      </div>
-    </section>
-  </div>
+  <section class="account-section">
+    <h2>Organisateur</h2>
+    <a href="{{ path('account') }}" class="account-button"><h3>Mes infos</h3></a>
+    <a href="{{ path('my_events') }}" class="account-button"><h3>Mes events</h3></a>
+    <a href="{{ path('sent_proposals') }}" class="account-button"><h3>Mes propositions</h3></a>
+  </section>
+
+  <section class="account-section">
+    <h2>Profil DJ</h2>
+    <a href="{{ path('my_dj_profile') }}" class="account-button"><h3>Mon profil</h3></a>
+    <a href="{{ path('sent_applications') }}" class="account-button"><h3>Mes demandes</h3></a>
+    <a href="{{ path('dj_proposals') }}" class="account-button"><h3>Mes propositions</h3></a>
+  </section>
+</div>
 {% endblock %}

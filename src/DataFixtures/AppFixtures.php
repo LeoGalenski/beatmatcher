@@ -49,7 +49,7 @@ class AppFixtures extends Fixture
         $req = (new EventRequest())
             ->setDjProfile($dj)
             ->setEvent($event1)
-            ->setType(EventRequest::TYPE_INVITATION)
+            ->setType(EventRequest::TYPE_PROPOSAL)
             ->setStatus(EventRequest::STATUS_PENDING)
             ->setMessage('Dispo pour la date ?');
         $om->persist($req);

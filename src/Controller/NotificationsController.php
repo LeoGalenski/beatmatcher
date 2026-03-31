@@ -25,12 +25,12 @@ final class NotificationsController extends AbstractController
         // Candidatures DJ reçues sur mes évènements
         $pendingApplications = $requests->findPendingApplicationsForOrganizer($user);
 
-        // Invitations reçues sur mon profil DJ
-        $pendingInvitations = $djProfile ? $requests->findPendingInvitationsForDjProfile($djProfile) : [];
+        // Propositions reçues sur mon profil DJ
+        $pendingProposals = $djProfile ? $requests->findPendingProposalsForDjProfile($djProfile) : [];
 
         return $this->render('request/notifications.twig', [
             'pendingApplications' => $pendingApplications,
-            'pendingInvitations' => $pendingInvitations,
+            'pendingProposals' => $pendingProposals,
         ]);
     }
 

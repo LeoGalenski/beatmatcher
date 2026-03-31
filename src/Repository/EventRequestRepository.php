@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Repository;
@@ -19,23 +20,41 @@ final class EventRequestRepository extends ServiceEntityRepository
         parent::__construct($registry, EventRequest::class);
     }
 
+    // Propositions (en attente) reçues par un DJ
     /**
      * @return EventRequest[]
      */
-    public function findPendingInvitationsForDjProfile(DjProfile $djProfile): array
+    public function findPendingProposalsForDjProfile(DjProfile $djProfile): array
     {
         return $this->createQueryBuilder('er')
             ->andWhere('er.djProfile = :djProfile')
             ->andWhere('er.type = :type')
             ->andWhere('er.status = :status')
             ->setParameter('djProfile', $djProfile)
-            ->setParameter('type', EventRequest::TYPE_INVITATION)
+            ->setParameter('type', EventRequest::TYPE_PROPOSAL)
             ->setParameter('status', EventRequest::STATUS_PENDING)
             ->orderBy('er.createdAt', 'DESC')
             ->getQuery()
             ->getResult();
     }
 
+    // Propositions reçues par un DJ
+    /**
+     * @return EventRequest[]
+     */
+    public function findProposalsForDjProfile(DjProfile $djProfile): array
+    {
+        return $this->createQueryBuilder('er')
+            ->andWhere('er.djProfile = :djProfile')
+            ->andWhere('er.type = :type')
+            ->setParameter('djProfile', $djProfile)
+            ->setParameter('type', EventRequest::TYPE_PROPOSAL)
+            ->orderBy('er.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    // Applications de DJ (en attente) reçues par un organisateur pour un évènement
     /**
      * @return EventRequest[]
      */
@@ -49,6 +68,59 @@ final class EventRequestRepository extends ServiceEntityRepository
             ->setParameter('organizer', $organizer)
             ->setParameter('type', EventRequest::TYPE_APPLICATION)
             ->setParameter('status', EventRequest::STATUS_PENDING)
+            ->orderBy('er.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+
+    // Applications de DJ reçues par un organisateur pour un évènement
+    /**
+     * @return EventRequest[]
+     */
+    public function findApplicationsForOrganizer(User $organizer): array
+    {
+        return $this->createQueryBuilder('er')
+            ->join('er.event', 'e')
+            ->andWhere('e.organizer = :organizer')
+            ->andWhere('er.type = :type')
+            ->setParameter('organizer', $organizer)
+            ->setParameter('type', EventRequest::TYPE_APPLICATION)
+            ->orderBy('er.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+
+    // Applications envoyées par un DJ pour un évènement
+    /**
+     * @return EventRequest[]
+     */
+    public function findApplicationsForDjProfile(DjProfile $djProfile): array
+    {
+        return $this->createQueryBuilder('er')
+            ->andWhere('er.djProfile = :djProfile')
+            ->andWhere('er.type = :type')
+            ->setParameter('djProfile', $djProfile)
+            ->setParameter('type', EventRequest::TYPE_APPLICATION)
+            ->orderBy('er.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+
+    // Propositions envoyées à un DJ par un organisateur
+    /**
+     * @return EventRequest[]
+     */
+    public function findProposalsForOrganizer(User $organizer): array
+    {
+        return $this->createQueryBuilder('er')
+            ->join('er.event', 'e')
+            ->andWhere('e.organizer = :organizer')
+            ->andWhere('er.type = :type')
+            ->setParameter('organizer', $organizer)
+            ->setParameter('type', EventRequest::TYPE_PROPOSAL)
             ->orderBy('er.createdAt', 'DESC')
             ->getQuery()
             ->getResult();

@@ -15,18 +15,18 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-// Contrôleur invitations / candidatures
+// Contrôleur propositions / candidatures
 final class RequestController extends AbstractController
 {
-    // Inviter un DJ (Organisateur -> DJ)
-    #[Route('/djs/{id<\\d+>}/invite', name: 'invite', methods: ['GET', 'POST'])]
+    // Proposer un évènement à un DJ (Organisateur -> DJ)
+    #[Route('/djs/{id<\\d+>}/propose', name: 'proposal_create', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
 
-    public function invite(DjProfile $djProfile, Request $request, EventRepository $events, EntityManagerInterface $em): Response
+    public function propose(DjProfile $djProfile, Request $request, EventRepository $events, EntityManagerInterface $em): Response
     {
         $user = $this->getUser();
-        $invitation = new EventRequest();
-        $form = $this->createForm(EventRequestType::class, $invitation);
+        $proposal = new EventRequest();
+        $form = $this->createForm(EventRequestType::class, $proposal);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -41,21 +41,21 @@ final class RequestController extends AbstractController
                     throw $this->createAccessDeniedException();
                 }
 
-                $invitation->setEvent($event);
-                $invitation->setDjProfile($djProfile);
-                $invitation->setType(EventRequest::TYPE_INVITATION);
-                $invitation->setStatus(EventRequest::STATUS_PENDING);
+                $proposal->setEvent($event);
+                $proposal->setDjProfile($djProfile);
+                $proposal->setType(EventRequest::TYPE_PROPOSAL);
+                $proposal->setStatus(EventRequest::STATUS_PENDING);
 
-                $em->persist($invitation);
+                $em->persist($proposal);
                 $em->flush();
 
-                $this->addFlash('success', 'Invitation envoyée.');
+                $this->addFlash('success', 'Proposition envoyée.');
 
                 return $this->redirectToRoute('event_details', ['id' => $event->getId()]);
             }
         }
 
-        return $this->render('request/invite.html.twig', [
+        return $this->render('request/proposal.html.twig', [
             'djId' => $djProfile->getId(),
             'events' => $events->findByOrganizer($user),
             'form' => $form->createView(),
@@ -99,7 +99,7 @@ final class RequestController extends AbstractController
         ]);
     }
 
-    // Accepter une invitation ou une candidature
+    // Accepter une proposition ou une candidature
     #[Route('/requests/{id<\\d+>}/accept', name: 'request_accept', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
 
@@ -108,7 +108,7 @@ final class RequestController extends AbstractController
         return $this->redirectToRoute('account_dashboard');
     }
 
-    // Refuser une invitation ou une candidature
+    // Refuser une proposition ou une candidature
     #[Route('/requests/{id<\\d+>}/refuse', name: 'request_refuse', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
     public function refuse(int $id): Response

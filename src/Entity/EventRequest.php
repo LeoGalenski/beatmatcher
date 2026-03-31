@@ -12,7 +12,7 @@ use App\Repository\EventRequestRepository;
 #[ORM\Table(name: 'event_requests')]
 class EventRequest
 {
-    public const TYPE_INVITATION = 'invitation';
+    public const TYPE_PROPOSAL = 'proposal';
     public const TYPE_APPLICATION = 'application';
     public const STATUS_PENDING = 'pending';
     public const STATUS_ACCEPTED = 'accepted';

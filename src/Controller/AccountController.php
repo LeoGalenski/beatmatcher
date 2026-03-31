@@ -11,28 +11,36 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Form\UserType;
 use App\Repository\EventRepository;
 use App\Entity\User;
+use App\Repository\EventRequestRepository;
 
-// Contrôleur du compte utilisateur
+// Contrôleur de l'espace utilisateur
 final class AccountController extends AbstractController
 {
-    // Afficher le compte de l'utilisateur
-    #[Route('/account', name: 'account_dashboard', methods: ['GET'])]
+    // Afficher le dashboard
+    #[Route('/dashboard', name: 'account_dashboard', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
-    public function dashboard(EventRepository $events): Response
+    public function dashboard(): Response
+    {
+        return $this->render('account/dashboard.html.twig');
+    }
+
+    // Afficher le profil de l'utilisateur
+    #[Route('/dashboard/account', name: 'account', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+    public function accountDetails(): Response
     {
         /** @var User $user */
         $user = $this->getUser();
-        return $this->render('account/dashboard.html.twig', [
-            'user' => $user,
-            'events' => $events->findByOrganizer($user),
-            'djProfile' => $user->getDjProfile(),
+        return $this->render('account/profile.html.twig', [
+            'user' => $user
         ]);
     }
 
-    // Modifier les informations du compte
-    #[Route('/account/edit', name: 'account_edit', methods: ['GET', 'POST'])]
+
+    // Modifier le profil de l'utilisateur
+    #[Route('/dashboard/account/edit', name: 'account_edit', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
-    public function edit(Request $request, EntityManagerInterface $em): Response
+    public function accountEdit(Request $request, EntityManagerInterface $em): Response
     {
         /** @var User $user */
         $user = $this->getUser();
@@ -42,11 +50,75 @@ final class AccountController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
             $this->addFlash('success', 'Profil mis à jour.');
-            return $this->redirectToRoute('account_dashboard');
+            return $this->redirectToRoute('account');
         }
 
         return $this->render('account/edit.html.twig', [
             'form' => $form->createView(),
         ]);
     }
+
+    // Afficher le profil DJ de l'utilisateur
+    #[Route('/account/dj/profile', name: 'my_dj_profile', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+    public function djProfile(): Response
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+        return $this->render('account/my-dj.html.twig', [
+            'djProfile' => $user->getDjProfile(),
+        ]);
+    }
+
+    // Afficher les events de l'utilisateur
+    #[Route('/account/my-events', name: 'my_events', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+    public function myEvents(EventRepository $events): Response
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+        return $this->render('account/my-events.html.twig', [
+            'events' => $events->findByOrganizer($user),
+        ]);
+    }
+
+    // Afficher les propositions envoyées à un DJ par un organisateur
+    #[Route('/account/my-proposals', name: 'sent_proposals', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+    public function proposals(EventRequestRepository $proposals): Response
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+        return $this->render('account/my-applications.html.twig', [
+            'sent_proposals' => $proposals->findProposalsForOrganizer($user),
+        ]);
+    }
+
+    // Afficher les applications envoyées par un DJ pour un évènement
+    #[Route('/account/dj/my-applications', name: 'sent_applications', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+    public function djApplications(EventRequestRepository $requests): Response
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+        $djProfile = $user->getDjProfile();
+        return $this->render('account/my-applications.html.twig', [
+            'applications' => $djProfile ? $requests->findApplicationsForDjProfile($djProfile) : [],
+        ]);
+    }
+
+    // Afficher les propositions d'un organisateur pour un DJ
+    #[Route('/account/dj/my-proposals', name: 'dj_proposals', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+    public function djProposals(EventRequestRepository $requests): Response
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+        $djProfile = $user->getDjProfile();
+        return $this->render('account/my-proposals.html.twig', [
+            'proposals' => $djProfile ? $requests->findProposalsForDjProfile($djProfile) : [],
+        ]);
+    }
+
+
 }

@@ -5,23 +5,23 @@
 {% block body %}
   <div class="container">
     <h1>Notifications</h1>
-    {% if pendingApplications is empty and pendingInvitations is empty %}
+    {% if pendingApplications is empty and pendingProposals is empty %}
       <h3 id="no_notif">Vous n'avez aucune notification.</h3>
     {% else %}
       {% if pendingApplications is not empty %}
-        <h2>Proposition de DJ</h2>
-        <div id="invites" class="card-grid">
+        <h2>Candidatures reçues</h2>
+        <div id="applications" class="card-grid">
           {% for notification in pendingApplications %}
             {% include 'request/application_card.html.twig' with { notification: notification } %}
           {% endfor %}
         </div>
       {% endif %}
 
-      {% if pendingInvitations is not empty %}
-        <h2>Invitations reçues</h2>
-        <div id="applications "class="card-grid">
-          {% for notification in pendingInvitations %}
-            {% include 'request/invite_card.html.twig' with { notification: notification } %}
+      {% if pendingProposals is not empty %}
+        <h2>Propositions reçues</h2>
+        <div id="proposals" class="card-grid">
+          {% for notification in pendingProposals %}
+            {% include 'request/proposal_card.html.twig' with { notification: notification } %}
           {% endfor %}
         </div>
       {% endif %}

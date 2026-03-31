@@ -72,20 +72,7 @@ h3 {
 }
 
 h1 {
-    margin: 0 0 16px;
     text-align: center;
-}
-
-h2 {
-    margin: 18px 0 10px;
-}
-
-h3 {
-    margin: 14px 0 8px;
-}
-
-p {
-    margin: 0 0 10px;
 }
 
 .flash {
