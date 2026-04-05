@@ -6,12 +6,12 @@
   <div class="container">
     <h1>Notifications</h1>
     {% if pendingApplications is empty and pendingProposals is empty %}
-      <h3 id="no_notif">Vous n'avez aucune notification.</h3>
+      <h3>Vous n'avez aucune notification.</h3>
     {% else %}
       {% if pendingApplications is not empty %}
         <h2>Candidatures reçues</h2>
-        <div id="applications" class="card-grid">
-          {% for notification in pendingApplications %}
+        <div class="card-grid">
+          {% for application in pendingApplications %}
             {% include 'request/application_card.html.twig' with { notification: notification } %}
           {% endfor %}
         </div>
@@ -19,8 +19,8 @@
 
       {% if pendingProposals is not empty %}
         <h2>Propositions reçues</h2>
-        <div id="proposals" class="card-grid">
-          {% for notification in pendingProposals %}
+        <div class="card-grid">
+          {% for proposal in pendingProposals %}
             {% include 'request/proposal_card.html.twig' with { notification: notification } %}
           {% endfor %}
         </div>

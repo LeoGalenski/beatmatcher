@@ -55,14 +55,14 @@ final class RequestController extends AbstractController
             }
         }
 
-        return $this->render('request/proposal.html.twig', [
+        return $this->render('request/proposal_form.html.twig', [
             'djId' => $djProfile->getId(),
             'events' => $events->findByOrganizer($user),
             'form' => $form->createView(),
         ]);
     }
 
-    // Candidater à un évènement (DJ -> Organisateur)
+    // Se proposer à un évènement (DJ -> Organisateur)
     #[Route('/events/{id<\\d+>}/apply', name: 'request_apply', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
 
@@ -71,20 +71,20 @@ final class RequestController extends AbstractController
         /** @var User $user */
         $user = $this->getUser();
         $djProfile = $user->getDjProfile();
-        
+
         if (!$djProfile) {
             throw $this->createAccessDeniedException();
         }
         $application = new EventRequest();
         $form = $this->createForm(EventRequestType::class, $application);
         $form->handleRequest($request);
-        
+
         if ($form->isSubmitted() && $form->isValid()) {
             $application->setEvent($event);
             $application->setDjProfile($djProfile);
             $application->setType(EventRequest::TYPE_APPLICATION);
             $application->setStatus(EventRequest::STATUS_PENDING);
-            
+
             $em->persist($application);
             $em->flush();
 
@@ -92,8 +92,8 @@ final class RequestController extends AbstractController
 
             return $this->redirectToRoute('event_details', ['id' => $event->getId()]);
         }
-        
-        return $this->render('request/apply.html.twig', [
+
+        return $this->render('request/application_form.html.twig', [
             'event' => $event,
             'form' => $form->createView(),
         ]);
@@ -103,16 +103,49 @@ final class RequestController extends AbstractController
     #[Route('/requests/{id<\\d+>}/accept', name: 'request_accept', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
 
-    public function accept(int $id): Response
+    public function accept(EventRequest $eventRequest, EntityManagerInterface $em): Response
     {
+        /** @var User $user */
+        $user = $this->getUser();
+
+        $isAllowed = $eventRequest->getType() === EventRequest::TYPE_PROPOSAL ?
+            $eventRequest->getDjProfile()->getUser() === $user
+            : $eventRequest->getEvent()->getOrganizer() === $user;
+
+        if (!$isAllowed) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $eventRequest->setStatus(EventRequest::STATUS_ACCEPTED);
+        $em->flush();
+
+        $this->addFlash('success', 'Demande acceptée.');
+
         return $this->redirectToRoute('account_dashboard');
     }
+
 
     // Refuser une proposition ou une candidature
     #[Route('/requests/{id<\\d+>}/refuse', name: 'request_refuse', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
-    public function refuse(int $id): Response
+    public function refuse(EventRequest $eventRequest, EntityManagerInterface $em): Response
     {
+        /** @var User $user */
+        $user = $this->getUser();
+
+        $isAllowed = $eventRequest->getType() === EventRequest::TYPE_PROPOSAL ?
+            $eventRequest->getDjProfile()->getUser() === $user
+            : $eventRequest->getEvent()->getOrganizer() === $user;
+
+        if (!$isAllowed) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $eventRequest->setStatus(EventRequest::STATUS_REFUSED);
+        $em->flush();
+
+        $this->addFlash('success', 'Demande refusée.');
+
         return $this->redirectToRoute('account_dashboard');
     }
 }

@@ -8,7 +8,7 @@
     box-shadow: var(--shadow);
 }
 
-.dj-show__header {
+.dj-show_header {
     display: flex;
     margin-bottom: 16px;
     justify-content: center;

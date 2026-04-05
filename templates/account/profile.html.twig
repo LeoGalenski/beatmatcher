@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}
-	{{ 'Mon informations' }}
+	{{ 'Mes informations' }}
 {% endblock %}
 
 {% block body %}
@@ -9,11 +9,11 @@
 	<div class="container">
         <h2>Mes informations</h2>
         <ul>
-          <li>Email : {{ user.email }}</li>
-          <li>Prénom : {{ user.firstname ?? '—' }}</li>
-          <li>Nom : {{ user.lastname ?? '—' }}</li>
-          <li>Ville : {{ user.city ?? '—' }}</li>
-          <li>Pays : {{ user.country ?? '—' }}</li>
+          <li><span class="label"> Email :</span> <span class="value">{{ user.email }}</span></li>
+          <li><span class="label"> Prénom :</span> <span class="value">{{ user.firstname ?? '—' }}</span></li>
+          <li><span class="label"> Nom :</span> <span class="value">{{ user.lastname ?? '—' }}</span></li>
+          <li><span class="label"> Ville :</span> <span class="value">{{ user.city ?? '—' }}</span></li>
+          <li><span class="label"> Pays :</span> <span class="value">{{ user.country ?? '—' }}</span></li>
         </ul>
         <div class="account-actions">
           <a href="{{ path('account_edit') }}">Modifier mon profil</a>

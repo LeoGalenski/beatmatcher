@@ -1,15 +1,15 @@
 .card-grid {
-    display: flex;
-    flex-wrap: wrap;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: var(--grid-gap);
-    justify-content: center;
-    margin-top: 18px;
+    align-items: stretch;
 }
 
 .card-grid > .card {
-    flex: 1 1 content;
-    min-width: 300px;
-    max-width: 300px;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
 }
 
 .card {
@@ -83,7 +83,7 @@
     border: 1px solid #e0e6ef;
     border-radius: 6px;
     color: #394150;
-}
+} 
 
 .event-card {
     padding: 18px;
@@ -130,13 +130,13 @@
     text-transform: capitalize;
 }
 
-.event-genres {
+.genres {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
 }
 
-.event-genres span {
+.genres {
     font-size: 0.85em;
     padding: 4px 8px;
     background: #f1f3f8;
@@ -155,21 +155,21 @@
 .event-location::before { content: "📍"; }
 .event-guests::before { content: "👥"; }
 .event-status::before { content: "✅"; }
-.event-genres::before { content: "🎵"; }
+.genres::before { content: "🎵"; }
 
 .notif-card {
     width: 200px;
 }
 
 @media (max-width: 1024px) {
-    .card-grid > .card {
-        flex: 1 1 calc((100% - var(--grid-gap)) / 2);
+    .card-grid {
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     }
 }
 
 @media (max-width: 640px) {
-    .card-grid > .card {
-        flex: 1 1 100%;
+    .card-grid {
+        grid-template-columns: 1fr;
     }
 
     .dj-card {

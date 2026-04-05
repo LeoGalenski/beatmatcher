@@ -65,7 +65,7 @@ final class AccountController extends AbstractController
     {
         /** @var User $user */
         $user = $this->getUser();
-        return $this->render('account/my-dj.html.twig', [
+        return $this->render('account/dj/my-dj.html.twig', [
             'djProfile' => $user->getDjProfile(),
         ]);
     }
@@ -89,8 +89,8 @@ final class AccountController extends AbstractController
     {
         /** @var User $user */
         $user = $this->getUser();
-        return $this->render('account/my-applications.html.twig', [
-            'sent_proposals' => $proposals->findProposalsForOrganizer($user),
+        return $this->render('account/my-proposals.html.twig', [
+            'proposals' => $proposals->findProposalsForOrganizer($user),
         ]);
     }
 
@@ -102,12 +102,12 @@ final class AccountController extends AbstractController
         /** @var User $user */
         $user = $this->getUser();
         $djProfile = $user->getDjProfile();
-        return $this->render('account/my-applications.html.twig', [
+        return $this->render('account/dj/my-applications.html.twig', [
             'applications' => $djProfile ? $requests->findApplicationsForDjProfile($djProfile) : [],
         ]);
     }
 
-    // Afficher les propositions d'un organisateur pour un DJ
+    // Afficher les propositions d'un organisateur par un DJ
     #[Route('/account/dj/my-proposals', name: 'dj_proposals', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
     public function djProposals(EventRequestRepository $requests): Response
@@ -115,7 +115,7 @@ final class AccountController extends AbstractController
         /** @var User $user */
         $user = $this->getUser();
         $djProfile = $user->getDjProfile();
-        return $this->render('account/my-proposals.html.twig', [
+        return $this->render('account/dj/my-dj-proposals.html.twig', [
             'proposals' => $djProfile ? $requests->findProposalsForDjProfile($djProfile) : [],
         ]);
     }

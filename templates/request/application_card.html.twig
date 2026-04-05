@@ -1,14 +1,13 @@
-<article class="card">
-  <h3>{{ notification.djProfile.stageName ?? 'DJ sans nom' }}</h3>
+<div class="card">
+  <h3>{{ djProfile.stageName ?? 'DJ sans nom' }}</h3>
   <p>se propose pour être DJ sur votre évènement</p>
-  
-  <strong>{{ notification.event.title }}</strong>
+  <strong>{{ event.title }}</strong>
 
-  {% if notification.message %}
-    <p>{{ notification.message }}</p>
+  {% if message %}
+    <p>{{ message }}</p>
   {% endif %}
 
-  {% if notification.createdAt %}
-{#    <p><small>{{ notification.createdAt|date('d/m/Y H:i') }}</small></p> #}
+  {% if createdAt %}
+{#    <p><small>{{ createdAt|date('d/m/Y H:i') }}</small></p> #}
   {% endif %}
-</article>
+</div>
