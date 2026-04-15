@@ -1,17 +1,17 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Inviter un DJ{% endblock %}
+{% block title %}Proposer un évènement à un DJ{% endblock %}
 
 {% block body %}
   <div class="container">
-    <h1>Inviter un DJ</h1>
+    <h1>Proposer un évènement à un DJ</h1>
     {% if events is empty %}
       <div class="account-actions">
         <p>Sélectionnez un évènement :</p>
         <a href="{{ path('event_new') }}">Créer un évènement</a>
       </div>
     {% else %}
-      {{ form_start(form, { action: path('invite', { id: djId }) }) }}
+      {{ form_start(form, { action: path('proposal_create', { id: djId }) }) }}
       <p>Sélectionnez un évènement :</p>
         <div class="card-grid">
           {% for event in events %}
@@ -42,7 +42,7 @@
       {{ form_errors(form) }}
       {{ form_row(form.message) }}
 
-      <button type="submit">Envoyer l'invitation</button>
+      <button type="submit">Envoyer la proposition</button>
       {{ form_end(form) }}
     {% endif %}
   </div>

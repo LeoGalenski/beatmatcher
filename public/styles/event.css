@@ -1,22 +1,22 @@
-.event-show {
+/* .event-details {
     width: var(--shell-width);
     margin: 24px auto;
     background: var(--surface);
     border-radius: var(--radius);
     padding: 18px;
     box-shadow: var(--shadow);
-}
+} */
 
-.event-show h1 {
-    margin-bottom: 12px;
-}
-
-.event-show p {
+.event-details p {
     margin-bottom: 8px;
 }
 
+span h2, .notes {
+    margin-top: 20px;
+}
+
 @media (max-width: 768px) {
-    .event-show {
+    .event-details {
         width: 92%;
         padding: 14px;
     }

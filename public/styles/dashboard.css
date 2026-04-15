@@ -1,0 +1,39 @@
+.container.account-page {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--grid-gap);
+}
+
+.container.account-page h1 {
+    flex: 0 0 100%;
+}
+
+.account-section {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    flex: 1 1 320px;
+}
+
+h3 {
+    margin: auto;
+}
+
+.account-button {
+    width: 100%;
+    min-height: 100px;
+    background-color: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1rem;
+}
+
+@media (max-width: 768px) {
+    .account-section {
+        flex: 1 1 100%;
+    }
+}

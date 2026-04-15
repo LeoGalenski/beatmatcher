@@ -5,7 +5,7 @@
 {% block body %}
 
   <div class="dj-show">
-    <div class="dj-show__header">
+    <div class="dj-show_header">
       <div class="dj-avatar">
         <img src="{{ path('dj_photo', { id: dj.id }) }}" alt="Photo de {{ dj.stageName ?? 'DJ' }}">
       </div>
@@ -45,6 +45,6 @@
 
     
       {% if app.user and dj.user.id != app.user.id %}
-        <div class="account-actions"><a href="{{ path('invite', { id: dj.id }) }}">Contacter ce DJ</a></div>
+        <div class="account-actions"><a href="{{ path('proposal_create', { id: dj.id }) }}">Proposer un évènement à ce DJ</a></div>
       {% endif %}
 {% endblock %}
