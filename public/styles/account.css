@@ -14,22 +14,3 @@
     padding: 7px;
     color: white;
 }
-
-.container ul {
-    margin: auto;
-    width: 40%;
-    margin-bottom: 20px;
-}
-
-li {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-}
-
-.label {
-    font-weight: 600;
-}
-.value {
-    text-align: right;
-}

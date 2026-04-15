@@ -9,6 +9,9 @@
 	<div class="container">
 		<h2>Mes propositions DJ</h2>
 		<div class="card-grid">
+			{% for proposal in proposals %}
+				{% include 'request/proposal_card.html.twig' with { proposal } %}
+			{% endfor %}
 		</div>
 	</div>
 

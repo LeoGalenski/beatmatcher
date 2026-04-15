@@ -102,13 +102,13 @@ final class AccountController extends AbstractController
         /** @var User $user */
         $user = $this->getUser();
         $djProfile = $user->getDjProfile();
-        return $this->render('account/dj/my-applications.html.twig', [
+        return $this->render('account/dj/my-dj-applications.html.twig', [
             'applications' => $djProfile ? $requests->findApplicationsForDjProfile($djProfile) : [],
         ]);
     }
 
     // Afficher les propositions d'un organisateur par un DJ
-    #[Route('/account/dj/my-proposals', name: 'dj_proposals', methods: ['GET'])]
+    #[Route('/account/dj/my-dj-proposals', name: 'dj_proposals', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
     public function djProposals(EventRequestRepository $requests): Response
     {

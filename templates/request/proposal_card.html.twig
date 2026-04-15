@@ -1,9 +1,9 @@
 <article class="card">
-  {% set organizer = notification.event.organizer %}
-  <h3>{{ notification.event.title ?? 'Sans titre' }}</h3>
+  {% set organizer = request.event.organizer %}
+  <h3>{{ request.event.title ?? 'Sans titre' }}</h3>
 
   <p>
-    {% if organizer.firstname or organizer.lastname %}
+    {% if organizer.firstname or request.organizer.lastname %}
       {{ organizer.firstname ?? '' }} {{ organizer.lastname ?? '' }}
     {% else %}
       {{ organizer.email }}
@@ -11,11 +11,11 @@
     vous propose de participer à cet évènement.
   </p>
 
-  {% if notification.message %}
-    <p>{{ notification.message }}</p>
+  {% if request.message %}
+    <p>{{ request.message }}</p>
   {% endif %}
 
-  {% if notification.createdAt %}
-    <p><small>{{ notification.createdAt|date('d/m/Y H:i') }}</small></p>
+  {% if request.createdAt %}
+    <p><small>{{ request.createdAt|date('d/m/Y H:i') }}</small></p>
   {% endif %}
 </article>

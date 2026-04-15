@@ -72,11 +72,35 @@ h1,
 h2,
 h3 {
     line-height: 1.2;
-    margin: 0 auto;
+    margin: 0 auto 15px;
+    text-align: center;
+}
+/* 
+main .container > h1,
+main .container > h2,
+main .container > h3 {
+    width: 100%;
+    margin: 0 auto 15px;
+    text-align: center;
+} */
+
+main .container > ul {
+    width: 40%;
+    margin: 0 auto 20px;
 }
 
-h1 {
-    text-align: center;
+main .container > ul > li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+main .container > ul > li .label {
+    font-weight: 600;
+}
+
+main .container > ul > li .value {
+    text-align: right;
 }
 
 .flash {

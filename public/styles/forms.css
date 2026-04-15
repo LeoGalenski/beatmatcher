@@ -6,9 +6,6 @@ form {
     max-width: 720px;
     margin: auto;
 }
-form h1 {
-    margin: 0 auto;
-}
 form label {
     font-weight: 700;
     margin-bottom: 2px;
