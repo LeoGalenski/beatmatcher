@@ -1,14 +1,23 @@
 <article class="card">
   {% set organizer = proposal.event.organizer %}
   <h3>{{ proposal.event.title ?? 'Sans titre' }}</h3>
+
+  {% if variant|default('received') == 'sent' %}
+    <p>
+      Vous avez invité
+      <strong>{{ proposal.djProfile.stageName ?? 'ce DJ' }}</strong>
+      à participer à cet évènement.
+    </p>
+  {% else %}
   <p>
     {% if organizer.firstname or organizer.lastname %}
       {{ organizer.firstname ?? '' }} {{ organizer.lastname ?? '' }}
     {% else %}
       {{ organizer.email }}
     {% endif %}
-    vous propose de participer à cet évènement.
+    vous invite à participer à cet évènement.
   </p>
+  {% endif %}
 
   {% if proposal.message %}
     <p>{{ proposal.message }}</p>

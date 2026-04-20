@@ -1,16 +1,16 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}
-	{{ 'Mes propositions DJ' }}
+	{{ 'Invitations reçues' }}
 {% endblock %}
 
 {% block body %}
 
 	<div class="container">
-		<h2>Mes propositions DJ</h2>
+		<h2>Invitations reçues</h2>
 		<div class="card-grid">
 			{% for proposal in proposals %}
-				{% include 'request/proposal_card.html.twig' with { proposal } %}
+				{% include 'request/invite_card.html.twig' with { proposal, variant: 'received' } %}
 			{% endfor %}
 		</div>
 	</div>

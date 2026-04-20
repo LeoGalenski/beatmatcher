@@ -1,10 +1,10 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Proposer un évènement à un DJ{% endblock %}
+{% block title %}Inviter un DJ à un évènement{% endblock %}
 
 {% block body %}
   <div class="container">
-    <h1>Proposer un évènement à un DJ</h1>
+    <h1>Inviter un DJ à un évènement</h1>
     {% if events is empty %}
       <div class="account-actions">
         <p>Sélectionnez un évènement :</p>
@@ -42,7 +42,7 @@
       {{ form_errors(form) }}
       {{ form_row(form.message) }}
 
-      <button type="submit">Envoyer la proposition</button>
+      <button type="submit">Envoyer l'invitation</button>
       {{ form_end(form) }}
     {% endif %}
   </div>

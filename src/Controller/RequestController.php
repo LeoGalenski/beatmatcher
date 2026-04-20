@@ -15,10 +15,10 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-// Contrôleur propositions / candidatures
+// Contrôleur invitations / candidatures
 final class RequestController extends AbstractController
 {
-    // Proposer un évènement à un DJ (Organisateur -> DJ)
+    // Inviter un DJ sur un évènement (Organisateur -> DJ)
     #[Route('/djs/{id<\\d+>}/propose', name: 'proposal_create', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
 
@@ -49,13 +49,13 @@ final class RequestController extends AbstractController
                 $em->persist($proposal);
                 $em->flush();
 
-                $this->addFlash('success', 'Proposition envoyée.');
+                $this->addFlash('success', 'Invitation envoyée.');
 
                 return $this->redirectToRoute('event_details', ['id' => $event->getId()]);
             }
         }
 
-        return $this->render('request/proposal_form.html.twig', [
+        return $this->render('request/invite_form.html.twig', [
             'djId' => $djProfile->getId(),
             'events' => $events->findByOrganizer($user),
             'form' => $form->createView(),
@@ -99,7 +99,7 @@ final class RequestController extends AbstractController
         ]);
     }
 
-    // Accepter une proposition ou une candidature
+    // Accepter une invitation ou une candidature
     #[Route('/requests/{id<\\d+>}/accept', name: 'request_accept', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
 
@@ -119,13 +119,13 @@ final class RequestController extends AbstractController
         $eventRequest->setStatus(EventRequest::STATUS_ACCEPTED);
         $em->flush();
 
-        $this->addFlash('success', 'Demande acceptée.');
+        $this->addFlash('success', 'Requête acceptée.');
 
         return $this->redirectToRoute('account_dashboard');
     }
 
 
-    // Refuser une proposition ou une candidature
+    // Refuser une invitation ou une candidature
     #[Route('/requests/{id<\\d+>}/refuse', name: 'request_refuse', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
     public function refuse(EventRequest $eventRequest, EntityManagerInterface $em): Response
@@ -144,7 +144,7 @@ final class RequestController extends AbstractController
         $eventRequest->setStatus(EventRequest::STATUS_REFUSED);
         $em->flush();
 
-        $this->addFlash('success', 'Demande refusée.');
+        $this->addFlash('success', 'Requête refusée.');
 
         return $this->redirectToRoute('account_dashboard');
     }

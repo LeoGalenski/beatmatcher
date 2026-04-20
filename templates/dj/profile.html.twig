@@ -45,6 +45,6 @@
 
     
       {% if app.user and dj.user.id != app.user.id %}
-        <div class="account-actions"><a href="{{ path('proposal_create', { id: dj.id }) }}">Proposer un évènement à ce DJ</a></div>
+        <div class="account-actions"><a href="{{ path('proposal_create', { id: dj.id }) }}">Inviter ce DJ à un évènement</a></div>
       {% endif %}
 {% endblock %}
