@@ -1,9 +1,8 @@
 <article class="card">
-  {% set organizer = request.event.organizer %}
-  <h3>{{ request.event.title ?? 'Sans titre' }}</h3>
-
+  {% set organizer = proposal.event.organizer %}
+  <h3>{{ proposal.event.title ?? 'Sans titre' }}</h3>
   <p>
-    {% if organizer.firstname or request.organizer.lastname %}
+    {% if organizer.firstname or organizer.lastname %}
       {{ organizer.firstname ?? '' }} {{ organizer.lastname ?? '' }}
     {% else %}
       {{ organizer.email }}
@@ -11,11 +10,11 @@
     vous propose de participer à cet évènement.
   </p>
 
-  {% if request.message %}
-    <p>{{ request.message }}</p>
+  {% if proposal.message %}
+    <p>{{ proposal.message }}</p>
   {% endif %}
 
-  {% if request.createdAt %}
-    <p><small>{{ request.createdAt|date('d/m/Y H:i') }}</small></p>
+  {% if proposal.createdAt %}
+    <p><small>{{ proposal.createdAt|date('d/m/Y H:i') }}</small></p>
   {% endif %}
 </article>
