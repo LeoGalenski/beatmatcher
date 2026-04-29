@@ -10,19 +10,19 @@
 		<h1>Mes demandes</h1>
 
     <section class="split-section">
-      <h2>Reçues</h2>
-      <div class="card-grid">
-        {% for application in applications %}
-          {% include 'request/request_card.twig' with { request: application, variant: 'application_received' } %}
+        <h2>Reçues</h2>
+        <div class="card-grid">
+          {% for application in applications %}
+          {% include 'request/request_card.twig' with { request: application, variant: 'received' } %}
         {% endfor %}
       </div>
     </section>
 
     <section class="split-section">
-      <h2>Envoyées</h2>
-      <div class="card-grid">
-        {% for proposal in proposals %}
-          {% include 'request/request_card.twig' with { request: proposal, variant: 'proposal_sent' } %}
+        <h2>Envoyées</h2>
+        <div class="card-grid">
+          {% for proposal in proposals %}
+          {% include 'request/request_card.twig' with { request: proposal, variant: 'sent' } %}
         {% endfor %}
       </div>
     </section>

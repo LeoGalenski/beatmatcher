@@ -7,12 +7,12 @@
 {% block body %}
 
 	<div class="container">
-		<h2>Candidatures envoyées</h2>
-		<div class="card-grid">
-			{% for application in applications %}
-				{% include 'request/request_card.twig' with { request: application, variant: 'application_sent' } %}
-			{% endfor %}
-		</div>
+			<h2>Candidatures envoyées</h2>
+			<div class="card-grid">
+				{% for application in applications %}
+					{% include 'request/request_card.twig' with { request: application, variant: 'sent' } %}
+				{% endfor %}
+			</div>
 	</div>
 
 {% endblock %}

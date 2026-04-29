@@ -68,11 +68,13 @@ main {
     margin: 0 auto;
 }
 
-h1,
-h2,
-h3 {
+h1, h2, h3 {
     line-height: 1.2;
     margin: 0 auto 15px;
+    text-align: center;
+}
+
+h4 {
     text-align: center;
 }
 /* 

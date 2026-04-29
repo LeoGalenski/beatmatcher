@@ -12,7 +12,7 @@
         <h2>Candidatures reçues</h2>
         <div class="card-grid">
           {% for application in pendingApplications %}
-            {% include 'request/request_card.twig' with { request: application, variant: 'application_received' } %}
+            {% include 'request/request_card.twig' with { request: application, variant: 'received' } %}
           {% endfor %}
         </div>
       {% endif %}
@@ -21,7 +21,7 @@
         <h2>Invitations reçues</h2>
         <div class="card-grid">
           {% for proposal in pendingProposals %}
-            {% include 'request/request_card.twig' with { request: proposal, variant: 'proposal_received' } %}
+            {% include 'request/request_card.twig' with { request: proposal, variant: 'received' } %}
           {% endfor %}
         </div>
       {% endif %}
