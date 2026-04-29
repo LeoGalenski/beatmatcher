@@ -10,7 +10,7 @@
 		<h2>Candidatures envoyées</h2>
 		<div class="card-grid">
 			{% for application in applications %}
-				{% include 'request/application_card.html.twig' with { application, variant: 'sent' } %}
+				{% include 'request/request_card.twig' with { request: application, variant: 'application_sent' } %}
 			{% endfor %}
 		</div>
 	</div>

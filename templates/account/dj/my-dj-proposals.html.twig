@@ -10,7 +10,7 @@
 		<h2>Invitations reçues</h2>
 		<div class="card-grid">
 			{% for proposal in proposals %}
-				{% include 'request/invite_card.html.twig' with { proposal, variant: 'received' } %}
+				{% include 'request/request_card.twig' with { request: proposal, variant: 'proposal_received' } %}
 			{% endfor %}
 		</div>
 	</div>

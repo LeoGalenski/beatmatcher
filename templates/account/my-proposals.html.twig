@@ -9,24 +9,23 @@
 	<div class="container">
 		<h1>Mes demandes</h1>
 
-  <section class="split-section">
-    <h2>Reçues</h2>
-		<div class="card-grid">
-			{% for proposal in proposals %}
-				{% include 'request/invite_card.html.twig' with { proposal, variant: 'sent' } %}
-			{% endfor %}
-		</div>
-	</div>
-  </section>
+    <section class="split-section">
+      <h2>Reçues</h2>
+      <div class="card-grid">
+        {% for application in applications %}
+          {% include 'request/request_card.twig' with { request: application, variant: 'application_received' } %}
+        {% endfor %}
+      </div>
+    </section>
 
-  <section class="split-section">
-    <h2>Envoyées</h2>
-		<div class="card-grid">
-			{% for proposal in proposals %}
-				{% include 'request/invite_card.html.twig' with { proposal, variant: 'sent' } %}
-			{% endfor %}
-		</div>
+    <section class="split-section">
+      <h2>Envoyées</h2>
+      <div class="card-grid">
+        {% for proposal in proposals %}
+          {% include 'request/request_card.twig' with { request: proposal, variant: 'proposal_sent' } %}
+        {% endfor %}
+      </div>
+    </section>
 	</div>
-  </section>
 
 {% endblock %}

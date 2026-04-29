@@ -74,7 +74,7 @@ final class EventRequestRepository extends ServiceEntityRepository
     }
 
 
-    // Applications de DJ reçues par un organisateur pour un évènement
+    // Candidatures de DJ reçues par un organisateur pour un évènement
     /**
      * @return EventRequest[]
      */

@@ -1,17 +1,42 @@
-{# Card ambivalente à faire #}
-<div class="request-card">
+<article class="card">
+  {% set event = request.event %}
+  {% set dj = request.djProfile %}
+  {% set organizer = event.organizer %}
 
+  {% if variant == 'application_received' %}
+    <h3>{{ dj.stageName ?? 'DJ sans nom' }}</h3>
+    <p>a candidaté pour votre évènement</p>
+    <strong>{{ event.title ?? 'Sans titre' }}</strong>
 
-  <h3>{{ djProfile.stageName ?? 'DJ sans nom' }}</h3>
-  <p>vous propose pour être DJ sur votre évènement</p>
-  
-  <strong>{{ event.title }}</strong>
+  {% elseif variant == 'application_sent' %}
+    <h3>{{ event.title ?? 'Sans titre' }}</h3>
+    <p>Vous avez candidaté comme DJ sur cet évènement.</p>
 
-  {% if message %}
-    <p>{{ message }}</p>
+  {% elseif variant == 'proposal_received' %}
+    <h3>{{ event.title ?? 'Sans titre' }}</h3>
+    <p>
+      {% if organizer.firstname or organizer.lastname %}
+        {{ organizer.firstname ?? '' }} {{ organizer.lastname ?? '' }}
+      {% else %}
+        {{ organizer.email }}
+      {% endif %}
+      vous invite à participer à cet évènement.
+    </p>
+
+  {% elseif variant == 'proposal_sent' %}
+    <h3>{{ event.title ?? 'Sans titre' }}</h3>
+    <p>
+      Vous avez invité
+      <strong>{{ dj.stageName ?? 'ce DJ' }}</strong>
+      à participer à cet évènement.
+    </p>
   {% endif %}
 
-  {% if createdAt %}
-{#    <p><small>{{ createdAt|date('d/m/Y H:i') }}</small></p> #}
+  {% if request.message %}
+    <p>{{ request.message }}</p>
   {% endif %}
-</div>
+
+  {% if request.createdAt %}
+    <p><small>{{ request.createdAt|date('d/m/Y H:i') }}</small></p>
+  {% endif %}
+</article>
