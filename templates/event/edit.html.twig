@@ -4,6 +4,7 @@
 
 {% block body %}
   <div class="container">
+  <div class="details">
     <h1>Modifier l’évènement</h1>
 
     {{ form_start(form) }}
@@ -22,5 +23,6 @@
       <input type="hidden" name="_token" value="{{ csrf_token('delete_event_' ~ event.id) }}">
       <button type="submit" class='deleteEvent'>Supprimer cet évènement</button>
     </form>
+  </div>
   </div>
 {% endblock %}

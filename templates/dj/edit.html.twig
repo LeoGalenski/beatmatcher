@@ -4,6 +4,7 @@
 
 {% block body %}
 <div class='container'>
+<div class='details'>
   <h1>Mon profil DJ</h1>
 
   {{ form_start(form) }}
@@ -19,5 +20,6 @@
     {{ form_row(form.instagram) }}
     <button type="submit">Enregistrer</button>
   {{ form_end(form) }}
+</div>
 </div>
 {% endblock %}

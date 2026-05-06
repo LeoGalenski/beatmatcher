@@ -34,7 +34,7 @@ form button {
     padding: 10px 16px;
     border: none;
     border-radius: 10px;
-    background: var(--primary);
+    background: var(--good);
     color: #f6f7fb;
     font-weight: 700;
     cursor: pointer;
@@ -114,4 +114,5 @@ form .form-actions a:hover {
 
 .deleteEvent {
     margin-top: 5px;
+    background-color: var(--bad);
 }

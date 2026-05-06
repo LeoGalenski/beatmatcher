@@ -7,6 +7,7 @@
 {% block body %}
 
 	<div class="container">
+		<div class="details">
 		<h2>Mon profil DJ</h2>
 		{% if not djProfile %}
 			<p>Vous n’avez pas encore de profil DJ.</p>
@@ -23,6 +24,7 @@
 			</ul>
 			<div class="account-actions">
 				<a href="{{ path('dj_profile_edit') }}">Modifier mon profil DJ</a>
+			</div>
 			</div>
 		{% endif %}
 

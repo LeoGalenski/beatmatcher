@@ -1,12 +1,3 @@
-.dj-show {
-    width: var(--shell-width);
-    max-width: 900px;
-    margin: 30px auto;
-    background: var(--surface);
-    border-radius: var(--radius);
-    padding: 24px;
-    box-shadow: var(--shadow);
-}
 
 .dj-show_header {
     display: flex;

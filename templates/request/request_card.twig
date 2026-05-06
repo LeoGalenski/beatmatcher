@@ -39,6 +39,6 @@
   {% endif %}
 
   {% if request.createdAt %}
-    <p><small>{{ request.createdAt|date('d/m/Y H:i') }}</small></p>
+    <p><small>{{ request.createdAt|date('d/m/Y') }}</small></p>
   {% endif %}
 </article>

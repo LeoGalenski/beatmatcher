@@ -4,6 +4,8 @@
 
 {% block body %}
   <div class="container">
+  <div class="details">
+    <section class="split-section">
     <h1>Notifications</h1>
     {% if pendingApplications is empty and pendingProposals is empty %}
       <h3>Vous n'avez aucune notification.</h3>
@@ -16,7 +18,10 @@
           {% endfor %}
         </div>
       {% endif %}
+      </section>
 
+
+    <section class="split-section">
       {% if pendingProposals is not empty %}
         <h2>Invitations reçues</h2>
         <div class="card-grid">
@@ -26,5 +31,8 @@
         </div>
       {% endif %}
     {% endif %}
+    </section>
   </div>
+  </div>
+
 {% endblock %}
