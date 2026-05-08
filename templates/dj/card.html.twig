@@ -2,7 +2,8 @@
   <div class="dj-picture" style="background-image: url('{{ path('dj_photo', { id: dj.id }) }}');"></div>
   <div class="dj-profile">
     <div class="dj-name">{{ dj.stageName ?? 'DJ sans nom' }}</div>
-    <div class="dj-bio">{{ dj.bio ?? 'Aucune bio pour le moment.' }}</div>
+    {% set bio = dj.bio ?? 'Aucune bio pour le moment.' %}
+    <div class="dj-bio">{{ bio|slice(0, 120) ~ (bio|length > 120 ? '...' : '') }}</div>
     <div class="dj-genres">
       {% if dj.genres %}
         {% for genre in dj.genres|split(',') %}

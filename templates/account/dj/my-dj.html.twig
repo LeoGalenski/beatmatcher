@@ -20,7 +20,8 @@
 				<li><span class="label">Genres :</span><span class="value">{{ djProfile.genres ?? '—' }}</span></li>
 				<li><span class="label">Ville / Région :</span><span class="value">{{ djProfile.location ?? '—' }}</span></li>
 				<li><span class="label">Cachet :</span><span class="value">{{ djProfile.baseRate ?? '—' }}</span></li>
-				<li><span class="label">Bio :</span><span class="value">{{ djProfile.bio ?? '—' }}</span></li>
+				<li><span class="label">Bio :</span></li>
+				<li><span class="value">{{ djProfile.bio ?? '—' }}</span></li>
 			</ul>
 			<div class="account-actions">
 				<a href="{{ path('dj_profile_edit') }}">Modifier mon profil DJ</a>
