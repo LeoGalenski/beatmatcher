@@ -16,11 +16,11 @@
 		<header>
 			<nav class="site-nav {% block nav_class %}{% endblock %}">
 				<div class="nav-container">
-					<div class="nav-left">
-						<a id="logo" href="{{ path('home') }}">Beatmatcher</a>
-					</div>
 					<button class="nav-toggle" aria-expanded="false" aria-label="Ouvrir le menu">&#9776;</button>
 					<ul class="nav-items">
+					<li class="nav-logo">
+						<a id="logo" href="{{ path('home') }}">Beatmatcher</a>
+					</li>
 						<li>
 							<a href="{{ path('events') }}">Évènements</a>
 						</li>
@@ -28,6 +28,7 @@
 							<a href="{{ path('djs') }}">DJs</a>
 						</li>
 						{% if app.user %}
+							<span class="nav-account">
 							<li>
 								<a href="{{ path('account_dashboard') }}">Mon compte</a>
 							</li>
@@ -43,13 +44,16 @@
 									<button type="submit">Déconnexion</button>
 								</form>
 							</li>
+							</span>
 						{% else %}
+							<span class="nav-account">
 							<li>
 								<a href="{{ path('app_login') }}">Connexion</a>
 							</li>
 							<li>
 								<a href="{{ path('app_register') }}">Inscription</a>
 							</li>
+							</span>
 						{% endif %}
 					</ul>
 				</div>

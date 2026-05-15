@@ -52,10 +52,6 @@ form button:hover {
     cursor: pointer;
 }
 
-.select-card.event-card {
-    padding: 0;
-}
-
 .select-card input[type="radio"] {
     position: absolute;
     opacity: 0;
@@ -110,9 +106,4 @@ form .form-actions a:hover {
         width: 100%;
         margin: 16px auto;
     }
-}
-
-.deleteEvent {
-    margin-top: 5px;
-    background-color: var(--bad);
 }

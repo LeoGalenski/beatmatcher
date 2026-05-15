@@ -1,0 +1,35 @@
+<div class="dj-header">
+  <div class="dj-picture">
+    <img src="{{ path('dj_photo', { id: dj.id }) }}" alt="Photo de {{ dj.stageName ?? 'DJ' }}">
+  </div>
+  <div class="dj-meta">
+    <h1>{{ dj.stageName ?? 'Profil DJ' }}</h1>
+    <p>{{ dj.location ?? '-' }}</p>
+    <p>{{ dj.baseRate ?? '-' }} euros</p>
+    <div class="dj-genres">
+      {% if dj.genres %}
+        {% for genre in dj.genres|split(',') %}
+          <span>{{ genre|trim }}</span>
+        {% endfor %}
+      {% endif %}
+    </div>
+    {% if socials and (socials.soundcloud or socials.youtube or socials.instagram) %}
+      <div class="dj-socials">
+        {% if socials.soundcloud %}
+          <span class="social"><a href="{{ socials.soundcloud }}" target="_blank" rel="noopener"><img src="{{ asset('images/icon_soundcloud.png') }}" width="40" height="40" alt="SoundCloud"></a></span>
+        {% endif %}
+        {% if socials.youtube %}
+          <span class="social"><a href="{{ socials.youtube }}" target="_blank" rel="noopener"><img src="{{ asset('images/icon_youtube.png') }}" width="40" height="40" alt="YouTube"></a></span>
+        {% endif %}
+        {% if socials.instagram %}
+          <span class="social"><a href="{{ socials.instagram }}" target="_blank" rel="noopener"><img src="{{ asset('images/icon_instagram.png') }}" width="40" height="40" alt="Instagram"></a></span>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<section class="dj-bio">
+  <h2>À propos</h2>
+  <p>{{ dj.bio ?? 'Aucune biographie pour le moment.' }}</p>
+</section>

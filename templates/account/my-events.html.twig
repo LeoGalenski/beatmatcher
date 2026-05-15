@@ -1,25 +1,22 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Mon espace
-{% endblock %}
+{% block title %}Mes évènements{% endblock %}
 
 {% block body %}
 
 	<section class="container">
-	<section class="details">
-		<h1>Mes évènements</h1>
-		{% if events is empty %}
-			<p>Vous n’avez pas encore créé d’évènement.</p>
-		{% endif %}
-		<div class="card-grid">
-			<a href="{{ path('event_new') }}" class="card event-card create-card">
-				<div class="event-title">+ Créer un évènement</div>
-			</a>
-			{% for event in events %}
-				{% include 'event/card.html.twig' with { event: event } %}
-			{% endfor %}
-		</div>
-	</section>
+	<h1>Mes évènements</h1>
+	{% if events is empty %}
+		<p>Vous n’avez pas encore créé d’évènement.</p>
+	{% endif %}
+	<div class="card-grid">
+		<a href="{{ path('event_new') }}" class="card event-card create-card">
+			<div class="event-title">+ Créer un évènement</div>
+		</a>
+		{% for event in events %}
+			{% include 'event/card.html.twig' with { event: event } %}
+		{% endfor %}
+	</div>
     
 </div>
-</div>{% endblock %}
+</section>{% endblock %}

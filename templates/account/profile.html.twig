@@ -7,12 +7,12 @@
 {% block body %}
 
 	<div class="container">
-        <div class="details">
+        <div class="surface">
         <h2>Mes informations</h2>
-        <ul>
-          <li><span class="label"> Email :</span> <span class="value">{{ user.email }}</span></li>
+        <ul class="profile-details">
           <li><span class="label"> Prénom :</span> <span class="value">{{ user.firstname ?? '—' }}</span></li>
           <li><span class="label"> Nom :</span> <span class="value">{{ user.lastname ?? '—' }}</span></li>
+          <li><span class="label"> Email :</span> <span class="value">{{ user.email }}</span></li>
           <li><span class="label"> Ville :</span> <span class="value">{{ user.city ?? '—' }}</span></li>
           <li><span class="label"> Pays :</span> <span class="value">{{ user.country ?? '—' }}</span></li>
         </ul>

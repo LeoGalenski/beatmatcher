@@ -8,7 +8,7 @@
     {% if djs is empty %}
       <p>Aucun profil DJ pour l’instant.</p>
     {% else %}
-      <div class="card-grid">
+      <div class="card-grid dj-grid">
         {% for dj in djs %}
           {% include 'dj/card.html.twig' with { dj: dj } %}
         {% endfor %}

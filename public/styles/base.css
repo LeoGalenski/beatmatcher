@@ -1,5 +1,5 @@
 :root {
-    --shell-width: min(1100px, 92vw);
+    --container-width: min(1100px, 92vw);
     --background: #f6f7fb;
     --surface: #fff;
     --text: #0f142d;
@@ -29,8 +29,13 @@ body {
 }
 
 .container {
-    width: var(--shell-width);
+    width: var(--container-width);
     margin: 0 auto;
+}
+
+.container > p {
+    text-align: center;
+    margin-bottom: 30px;
 }
 
 a {
@@ -66,7 +71,7 @@ main {
 
 .page-shell,
 .nav-container {
-    width: var(--shell-width);
+    width: var(--container-width);
     margin: 0 auto;
 }
 
@@ -80,36 +85,13 @@ h1, h2 {
 h4 {
     text-align: center;
 }
-/* 
-main .container > h1,
-main .container > h2,
-main .container > h3 {
-    width: 100%;
-    margin: 0 auto 15px;
-    text-align: center;
-} */
 
-main .container > ul {
-    width: 40%;
-    margin: 0 auto 20px;
-}
-
-main .container > ul > li {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-}
-
-main .container > ul > li .label {
+ul > li .label {
     font-weight: 600;
 }
 
-main .container > ul > li .value {
-    text-align: right;
-}
-
 .flash {
-    width: var(--shell-width);
+    width: var(--container-width);
     margin: 12px auto;
     padding: 12px 14px;
     border-radius: 10px;
@@ -159,10 +141,18 @@ main .container > ul > li .value {
     height: 100%;
 }
 
-.nav-left {
+.nav-logo {
     display: flex;
     align-items: center;
-    gap: 14px;
+}
+
+.nav-account {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 25%;
+    gap: 20px;
 }
 
 #logo {
@@ -180,7 +170,12 @@ main .container > ul > li .value {
 .nav-items {
     display: flex;
     align-items: center;
-    gap: 16px;
+    width: 100%;
+    justify-content: space-between;
+}
+
+.nav-items li {
+    white-space: nowrap;
 }
 
 .nav-items a {
@@ -231,8 +226,8 @@ main .container > ul > li .value {
     display: block;
 }
 
-.details {
-    width: var(--shell-width);
+.surface {
+    width: var(--container-width);
     max-width: 100%;
     margin: 30px auto;
     background: var(--surface);
@@ -241,18 +236,8 @@ main .container > ul > li .value {
     box-shadow: var(--shadow);
 }
 
-.details ul {
-  width: 20%;
-  margin: 0 auto;
-  padding: 0;
-  list-style: none;
-  margin-bottom: 5%;
-}
-
-.details ul li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.surface > p {
+    text-align: center;
 }
 
 

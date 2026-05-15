@@ -99,6 +99,19 @@ final class RequestController extends AbstractController
         ]);
     }
 
+
+    #[Route('/request/{id<\\d+>}', name : 'request_details', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+
+    public function showRequest(EventRequest $request): Response
+    {        
+        return $this->render('request/request_details.twig', [
+            'request' => $request,
+        ]);
+            
+    }
+
+
     // Accepter une invitation ou une candidature
     #[Route('/requests/{id<\\d+>}/accept', name: 'request_accept', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]

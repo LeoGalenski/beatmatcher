@@ -1,13 +1,12 @@
-<article class="card">
+<a href="{{ path('request_details', { id: request.id }) }}" class="card">
   {% set event = request.event %}
   {% set dj = request.djProfile %}
   {% set organizer = event.organizer %}
 
   {% if request.type == 'application' %}
     {% if variant == 'received' %}
-      <h4>{{ dj.stageName ?? 'DJ sans nom' }}</h4>
-      <p>a candidaté pour votre évènement</p>
-      <strong>{{ event.title ?? 'Sans titre' }}</strong>
+      <h4>{{ event.title ?? 'Sans titre' }}</h4>
+      <p><strong>{{ dj.stageName ?? 'DJ sans nom' }}</strong> a candidaté pour votre évènement.</p>
     {% else %}
       <h4>{{ event.title ?? 'Sans titre' }}</h4>
       <p>Vous avez candidaté comme DJ sur cet évènement.</p>
@@ -41,4 +40,4 @@
   {% if request.createdAt %}
     <p><small>{{ request.createdAt|date('d/m/Y') }}</small></p>
   {% endif %}
-</article>
+</a>

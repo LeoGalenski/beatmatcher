@@ -1,16 +1,27 @@
+.profile-details {
+    width: 35%;
+    margin: 0 auto 20px;
+    padding: 0;
+}
+
+.profile-details li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+    
 .account-actions {
-    width: 100%;
-    margin-bottom: 0px;
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
+    width: fit-content;
+    margin: 25px auto;
 }
 
 .account-actions a {
-    margin: 0 auto;
+    text-align: center;
+    vertical-align: middle;
     border: solid 1px rgb(0, 121, 65);
     border-radius: 5px;
     background-color: var(--good);
-    padding: 7px;
+    padding: 10px;
     color: white;
 }

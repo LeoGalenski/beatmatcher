@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% set event = request.event %}
+{% set dj = request.djProfile %}
+{% set organizer = event.organizer %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block body %}
+  <div class="container">
+  <div class="surface">
+      {% if request.type == 'application' %}
+        <h1>Candidature DJ</h1>
+        <h2>{{ dj.stageName }} a candidaté pour {{ event.title }}</h2>
+        
+          {% include 'dj/card.html.twig' with { dj: dj } %}
+
+
+
+      {% elseif request.type == 'proposal' %}
+
+
+        <h1>Invitation</h1>
+
+        <h2>{{ organizer.firstname }} vous propose de participer à</h2>
+
+          {% include 'event/card.html.twig' with { event: event } %}
+
+      {% endif %}
+
+  {% if request.message %}
+  <section class="request-message">
+    <i>{{ request.message }}</i>
+  </section>
+  {% endif %}
+
+
+  <form method="post" class="request-actions">
+    <button type="submit" class="request-accept" formaction="{{ path('request_accept', { id: request.id }) }}">
+      Accepter
+    </button>
+
+    <button type="submit" class="request-refuse" formaction="{{ path('request_refuse', { id: request.id }) }}">
+      Refuser
+    </button>
+  </form>
+
+</div>
+</div>
+
+{% endblock %}

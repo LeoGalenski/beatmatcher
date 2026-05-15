@@ -4,6 +4,7 @@
 
 {% block body %}
   <div class="container">
+  <div class="surface">
     <h1>Nouvel évènement</h1>
     {{ form_start(form, { attr: {'data-controller': 'csrf-protection'} }) }}
       {{ form_errors(form) }}
@@ -16,5 +17,6 @@
       {{ form_row(form.notes) }}
       <button type="submit">Créer</button>
     {{ form_end(form) }}
+  </div>
   </div>
 {% endblock %}

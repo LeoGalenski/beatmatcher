@@ -8,6 +8,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ODM\MongoDB\DocumentManager;
+use App\Document\DjSocials;
 use App\Form\UserType;
 use App\Repository\EventRepository;
 use App\Entity\User;
@@ -61,12 +63,18 @@ final class AccountController extends AbstractController
     // Afficher le profil DJ de l'utilisateur
     #[Route('/account/dj/profile', name: 'my_dj_profile', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
-    public function djProfile(): Response
+    public function djProfile(DocumentManager $dm): Response
     {
         /** @var User $user */
         $user = $this->getUser();
+        $djProfile = $user->getDjProfile();
+        $socials = $dm->getRepository(DjSocials::class)->findOneBy([
+            'userId' => (string) $user->getId(),
+        ]);
+
         return $this->render('account/dj/my-dj.html.twig', [
-            'djProfile' => $user->getDjProfile(),
+            'djProfile' => $djProfile,
+            'socials' => $socials,
         ]);
     }
 
