@@ -11,12 +11,6 @@
     margin-bottom: 8px;
 }
 
-.event-details h2,
-.event-notes-title,
-.event-notes-full {
-    margin-top: 20px;
-}
-
 .event-info {
     width: 35%;
     margin: 0 auto 25px;
@@ -33,16 +27,24 @@
 .event-genres {
     display: flex;
     flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
     gap: 6px;
+    margin-top: 10px;
 }
 
-.event-genres span {
+.event-genres > span {
     font-size: 0.85em;
     padding: 4px 8px;
     background: #f1f3f8;
     border: 1px solid #e0e6ef;
     border-radius: 6px;
     color: #394150;
+}
+
+.event-notes {
+    margin-top: 20px;
+    margin-bottom: 50px;
 }
 
 .select-card.event-card {
