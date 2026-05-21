@@ -6,6 +6,8 @@ namespace App\Entity;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\Common\Collections\ArrayCollection;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'events')]
@@ -39,8 +41,9 @@ class Event
     #[ORM\Column(name: 'guests', type: 'integer', nullable: true)]
     private ?int $guests = null;
 
-    #[ORM\Column(name: 'genres', type: 'string', length: 255, nullable: true)]
-    private ?string $genres = null;
+    #[ORM\ManyToMany(targetEntity: Genre::class, inversedBy: 'events')]
+    #[ORM\JoinTable(name: 'event_genre')]
+    private Collection $genres;
 
     #[ORM\Column(name: 'notes', type: 'text', nullable: true)]
     private ?string $notes = null;
@@ -55,6 +58,7 @@ class Event
     {
         $this->startsAt = new \DateTimeImmutable();
         $this->createdAt = new \DateTimeImmutable();
+        $this->genres = new ArrayCollection();
     }
 
     public function getId(): ?string
@@ -122,18 +126,6 @@ class Event
         return $this;
     }
 
-    public function getGenres(): ?string
-    {
-        return $this->genres;
-    }
-
-    public function setGenres(?string $genres): static
-    {
-        $this->genres = $genres;
-
-        return $this;
-    }
-
     public function getNotes(): ?string
     {
         return $this->notes;
@@ -190,6 +182,31 @@ class Event
     public function setOrganizer(?User $organizer): static
     {
         $this->organizer = $organizer;
+
+        return $this;
+    }
+
+
+    /**
+     * @return Collection<int, Genre>
+    */
+    public function getGenres(): Collection
+    {
+        return $this->genres;
+    }
+
+    public function addGenre(Genre $genre): static
+    {
+        if (!$this->genres->contains($genre)) {
+            $this->genres->add($genre);
+        }
+
+        return $this;
+    }
+
+    public function removeGenre(Genre $genre): static
+    {
+        $this->genres->removeElement($genre);
 
         return $this;
     }
