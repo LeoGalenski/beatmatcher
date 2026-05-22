@@ -3,7 +3,9 @@
 namespace App\Form;
 
 use App\Entity\DjProfile;
+use App\Entity\Genre;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -37,10 +39,13 @@ final class DjProfileType extends AbstractType
                     new Positive(message: 'Le montant doit être positif.'),
                 ],
             ])
-            ->add('genres', TextType::class, [
+            ->add('genres', EntityType::class, [
+                'class' => Genre::class,
+                'choice_label' => 'name',
                 'label' => 'Genres',
                 'required' => false,
-                'attr' => ['placeholder' => 'house, techno, afro…'],
+                'multiple' => true,
+                'expanded' => true,
             ])
             ->add('location', TextType::class, [
                 'label' => 'Ville / zone',

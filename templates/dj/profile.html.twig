@@ -15,8 +15,8 @@
         <p>{{ dj.baseRate ?? '—' }}€</p>
         <div class="dj-genres">
           {% if dj.genres %}
-            {% for genre in dj.genres|split(',') %}
-              <span>{{ genre|trim }}</span>
+            {% for genre in dj.genres %}
+              <span>{{ genre.name }}</span>
             {% endfor %}
           {% endif %}
         </div>

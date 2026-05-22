@@ -16,7 +16,18 @@
 		{% else %}
 			<ul>
 				<li><span class="label">Nom de scène :</span><span class="value">{{ djProfile.stageName ?? '—' }}</span></li>
-				<li><span class="label">Genres :</span><span class="value">{{ djProfile.genres ?? '—' }}</span></li>
+				<li>
+					<span class="label">Genres :</span>
+					<span class="value">
+						{% if djProfile.genres %}
+							{% for genre in djProfile.genres %}
+								{{ genre.name }}{% if not loop.last %}, {% endif %}
+							{% endfor %}
+						{% else %}
+							—
+						{% endif %}
+					</span>
+				</li>
 				<li><span class="label">Ville / Région :</span><span class="value">{{ djProfile.location ?? '—' }}</span></li>
 				<li><span class="label">Cachet :</span><span class="value">{{ djProfile.baseRate ?? '—' }}</span></li>
 				<li><span class="label">Bio :</span><span class="value">{{ djProfile.bio ?? '—' }}</span></li>
