@@ -71,19 +71,24 @@
     color: var(--muted);
 }
 
-.dj-genres {
+.dj-genres,
+.event-genres,
+.genre-list {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
 }
 
-.dj-genres span {
+.dj-genres span,
+.event-genres span,
+.genre-tag {
     font-size: 0.85em;
     padding: 4px 8px;
-    background: #f1f3f8;
-    border: 1px solid #e0e6ef;
+    background: color-mix(in srgb, var(--genre-color, #64748b) 14%, white);
+    border: 1px solid color-mix(in srgb, var(--genre-color, #64748b) 44%, white);
     border-radius: 6px;
-    color: #394150;
+    color: color-mix(in srgb, var(--genre-color, #64748b) 72%, black);
+    line-height: 1.2;
 } 
 
 .event-card {
@@ -129,12 +134,6 @@
 
 .event-status {
     text-transform: capitalize;
-}
-
-.genres {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
 }
 
 .genres {

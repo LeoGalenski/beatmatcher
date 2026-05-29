@@ -11,10 +11,10 @@
     <p><strong>Date :</strong> {{ event.startsAt|date('d/m/Y H:i') }}</p>
     <p><strong>Lieu :</strong> {{ event.location ?? '—' }}</p>
     <p><strong>Type :</strong> {{ event.type ?? '—' }}</p>
-    <div class="event-genres">
-      {% if event.genres %}
-        {% for genre in event.genres|split(',') %}
-          <span>{{ genre|trim }}</span>
+    <div class="genre-list">
+      {% if event.genres is not empty %}
+        {% for genre in event.genres %}
+          <span class="genre-tag" style="--genre-color: {{ genre.color ?? genre.family.color ?? '#64748b' }};">{{ genre.name }}</span>
         {% endfor %}
       {% endif %}
     </div>

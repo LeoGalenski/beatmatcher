@@ -12,7 +12,26 @@
     {{ form_row(form.stageName) }}
     {{ form_row(form.bio) }}
     {{ form_row(form.baseRate) }}
-    {{ form_row(form.genres) }}
+    <div class="genre-picker">
+      {{ form_label(form.genres) }}
+      {{ form_errors(form.genres) }}
+      {% set currentFamily = null %}
+      {% for genreField in form.genres %}
+        {% set family = genreField.vars.attr['data-family'] ?? 'Autres' %}
+        {% set color = genreField.vars.attr['data-color'] ?? '#64748b' %}
+        {% if family != currentFamily %}
+          {% if not loop.first %}</div></div>{% endif %}
+          <div class="genre-picker-family">
+            <div class="genre-picker-title">{{ family }}</div>
+            <div class="genre-picker-options">
+          {% set currentFamily = family %}
+        {% endif %}
+        {{ form_widget(genreField, {'attr': {'class': 'genre-option-input'}}) }}
+        <label class="genre-option" for="{{ genreField.vars.id }}" style="--genre-color: {{ color }};">{{ genreField.vars.label }}</label>
+        {% if loop.last %}</div></div>{% endif %}
+      {% endfor %}
+      {% do form.genres.setRendered %}
+    </div>
     {{ form_row(form.location) }}
     {{ form_row(form.soundcloud) }}
     {{ form_row(form.youtube) }}

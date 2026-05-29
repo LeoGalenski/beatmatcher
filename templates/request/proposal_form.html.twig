@@ -25,10 +25,10 @@
                 {% if event.location %}
                   <div class="event-meta event-location">{{ event.location }}</div>
                 {% endif %}
-                <div class="event-genres">
-                  {% if event.genres %}
-                    {% for genre in event.genres|split(',') %}
-                      <span>{{ genre|trim }}</span>
+                <div class="genre-list">
+                  {% if event.genres is not empty %}
+                    {% for genre in event.genres %}
+                      <span class="genre-tag" style="--genre-color: {{ genre.color ?? genre.family.color ?? '#64748b' }};">{{ genre.name }}</span>
                     {% endfor %}
                   {% else %}
                     <span>Genres non renseignés</span>

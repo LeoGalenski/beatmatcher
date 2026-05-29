@@ -7,31 +7,25 @@
   <div class="container">
 
     <h1>{{ event.title ?? 'Sans titre' }}</h1>
-    
+
     <ul>
       <li><span class="label">Date :</span> <span class="value">{{ event.startsAt|date('d/m/Y H:i') }}</span></li>
       <li><span class="label">Lieu :</span> <span class="value">{{ event.location ?? '—' }}</span></li>
       <li><span class="label">Type :</span> <span class="value">{{ event.type ?? '—' }}</span></li>
       <li><span class="label">Invités :</span> <span class="value">{{ event.guests ?? '—' }}</span></li>
       <li><span class="label">Status :</span> <span class="value">{{ event.status ?? '—' }}</span></li>
-      {% if event.genres %}
-        {% for genre in event.genres|split(',') %}
-          <li><span class="label genres">{{ genre|trim }}</span></li>
-        {% endfor %}
-        {% else %}
-        <li><span class="label genres">Genres non renseignés</span>
-      {% endif %}
-
-{# 
-    <div class="event-genres">
-      {% if event.genres %}
-        {% for genre in event.genres|split(',') %}
-          <span>{{ genre|trim }}</span>
-        {% endfor %}
-      {% else %}
-        <span>Genres non renseignés</span>
-      {% endif %}
-    </div> #}
+      <li>
+        <span class="label">Genres :</span>
+        <span class="value genre-list">
+          {% if event.genres is not empty %}
+            {% for genre in event.genres %}
+              <span class="genre-tag" style="--genre-color: {{ genre.color ?? genre.family.color ?? '#64748b' }};">{{ genre.name }}</span>
+            {% endfor %}
+          {% else %}
+            —
+          {% endif %}
+        </span>
+      </li>
 
     {% if event.notes %}
       <li><span class="label"><h2>Notes</h2></span></li>

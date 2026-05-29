@@ -18,10 +18,10 @@
 				<li><span class="label">Nom de scène :</span><span class="value">{{ djProfile.stageName ?? '—' }}</span></li>
 				<li>
 					<span class="label">Genres :</span>
-					<span class="value">
-						{% if djProfile.genres %}
+					<span class="value genre-list">
+						{% if djProfile.genres is not empty %}
 							{% for genre in djProfile.genres %}
-								{{ genre.name }}{% if not loop.last %}, {% endif %}
+								<span class="genre-tag" style="--genre-color: {{ genre.color ?? genre.family.color ?? '#64748b' }};">{{ genre.name }}</span>
 							{% endfor %}
 						{% else %}
 							—

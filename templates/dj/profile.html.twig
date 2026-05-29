@@ -13,10 +13,10 @@
         <h1>{{ dj.stageName ?? 'Profil DJ' }}</h1>
         <p>{{ dj.location ?? '—' }}</p>
         <p>{{ dj.baseRate ?? '—' }}€</p>
-        <div class="dj-genres">
-          {% if dj.genres %}
+        <div class="genre-list">
+          {% if dj.genres is not empty %}
             {% for genre in dj.genres %}
-              <span>{{ genre.name }}</span>
+              <span class="genre-tag" style="--genre-color: {{ genre.color ?? genre.family.color ?? '#64748b' }};">{{ genre.name }}</span>
             {% endfor %}
           {% endif %}
         </div>

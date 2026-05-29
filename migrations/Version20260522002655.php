@@ -19,7 +19,6 @@ final class Version20260522002655 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        // this up() migration is auto-generated, please modify it to your needs
         $this->addSql('CREATE TABLE dj_profile_genre (dj_profile_id BIGINT NOT NULL, genre_id INT NOT NULL, INDEX IDX_2E952763C76D210F (dj_profile_id), INDEX IDX_2E9527634296D31F (genre_id), PRIMARY KEY(dj_profile_id, genre_id)) DEFAULT CHARACTER SET utf8 COLLATE `utf8_unicode_ci` ENGINE = InnoDB');
         $this->addSql('CREATE TABLE event_genre (event_id BIGINT NOT NULL, genre_id INT NOT NULL, INDEX IDX_C24B82D471F7E88B (event_id), INDEX IDX_C24B82D44296D31F (genre_id), PRIMARY KEY(event_id, genre_id)) DEFAULT CHARACTER SET utf8 COLLATE `utf8_unicode_ci` ENGINE = InnoDB');
         $this->addSql('CREATE TABLE genre (id INT AUTO_INCREMENT NOT NULL, family_id INT DEFAULT NULL, name VARCHAR(120) NOT NULL, slug VARCHAR(120) NOT NULL, color VARCHAR(50) NOT NULL, UNIQUE INDEX UNIQ_835033F8989D9B62 (slug), INDEX IDX_835033F8C35E566A (family_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8 COLLATE `utf8_unicode_ci` ENGINE = InnoDB');
@@ -35,7 +34,6 @@ final class Version20260522002655 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
-        // this down() migration is auto-generated, please modify it to your needs
         $this->addSql('ALTER TABLE dj_profile_genre DROP FOREIGN KEY FK_2E952763C76D210F');
         $this->addSql('ALTER TABLE dj_profile_genre DROP FOREIGN KEY FK_2E9527634296D31F');
         $this->addSql('ALTER TABLE event_genre DROP FOREIGN KEY FK_C24B82D471F7E88B');
