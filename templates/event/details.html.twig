@@ -15,14 +15,13 @@
       <li><span class="label">Invités :</span> <span class="value">{{ event.guests ?? '—' }}</span></li>
       <li><span class="label">Status :</span> <span class="value">{{ event.status ?? '—' }}</span></li>
       <li>
-        <span class="label">Genres :</span>
         <span class="value genre-list">
           {% if event.genres is not empty %}
             {% for genre in event.genres %}
               <span class="genre-tag" style="--genre-color: {{ genre.color ?? genre.family.color ?? '#64748b' }};">{{ genre.name }}</span>
             {% endfor %}
           {% else %}
-            —
+            <i>Genres non renseignés</i>
           {% endif %}
         </span>
       </li>

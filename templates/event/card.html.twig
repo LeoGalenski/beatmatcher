@@ -12,7 +12,6 @@
           <span class="genre-tag" style="--genre-color: {{ genre.color ?? genre.family.color ?? '#64748b' }};">{{ genre.name }}</span>
         {% endfor %}
       {% else %}
-        <i>Genres non renseignés</i>
       {% endif %}
     </div>
     {% if event.notes %}

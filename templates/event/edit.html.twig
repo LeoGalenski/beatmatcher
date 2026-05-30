@@ -9,10 +9,16 @@
     {{ form_start(form) }}
       {{ form_errors(form) }}
       {{ form_row(form.title) }}
+      <div class="choice-buttons">
+        {{ form_label(form.type) }}
+        {{ form_errors(form.type) }}
+        <div class="choice-buttons-options">
         {% for typeField in form.type %}
-          <label class="event-type-option" for="{{ typeField.vars.id }}"> {{ typeField.vars.label }} </label>
-          {{ form_widget(typeField, {'attr': {'class': 'event-type-input'}}) }}
+          {{ form_widget(typeField, {'attr': {'class': 'choice-button-input'}}) }}
+          <label class="choice-button" for="{{ typeField.vars.id }}">{{ typeField.vars.label }}</label>
         {% endfor %}
+        </div>
+      </div>
       {% do form.type.setRendered %}
       {{ form_row(form.startsAt) }}
       {{ form_row(form.location) }}
