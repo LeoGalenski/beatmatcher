@@ -4,14 +4,14 @@
 
 {% block body %}
   <div class="surface">
-      <h1>Mon profil DJ</h1>
+    <h1>Mon profil DJ</h1>
     {% if not djProfile %}
       <p>Vous n'avez pas encore de profil DJ.</p>
       <div class="account-actions">
         <a href="{{ path('dj_profile_edit') }}">Créer mon profil DJ</a>
       </div>
     {% else %}
-      {% include 'dj/_profile_details.html.twig' with { dj: djProfile, socials: socials } %}
+      {% include 'dj/_profile_details.html.twig' with { dj: djProfile } %}
 
       <div class="account-actions">
         <a href="{{ path('dj_profile_edit') }}">Modifier mon profil DJ</a>

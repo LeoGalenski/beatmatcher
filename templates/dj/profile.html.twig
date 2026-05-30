@@ -4,17 +4,18 @@
 
 {% block body %}
   <div class="surface">
-    {% include 'dj/_profile_details.html.twig' with { dj: dj, socials: socials } %}
+    {% include 'dj/_profile_details.html.twig' with { dj: dj } %}
 
     {% if app.user and dj.user.id != app.user.id %}
       <div class="account-actions">
         <a href="{{ path('proposal_create', { id: dj.id }) }}">Proposer un évènement</a>
       </div>
     {% endif %}
-        {% if app.user and app.user.djProfile.id == dj.id %}
-    <div class="account-actions">
-      <a href="{{ path('dj_profile_edit') }}">Modifier mon profil DJ</a>
-    </div>
+
+    {% if app.user and app.user.djProfile and app.user.djProfile.id == dj.id %}
+      <div class="account-actions">
+        <a href="{{ path('dj_profile_edit') }}">Modifier mon profil DJ</a>
+      </div>
     {% endif %}
   </div>
 {% endblock %}

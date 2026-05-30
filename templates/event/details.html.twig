@@ -8,7 +8,7 @@
   <section class="surface">
 
     <h1>{{ event.title ?? 'Sans titre' }}</h1>
-    
+
     <ul class="event-info">
       <li><span class="label">Date :</span> <span class="value">{{ event.startsAt|date('d/m/Y H:i') }}</span></li>
       <li><span class="label">Lieu :</span> <span class="value">{{ event.location ?? '—' }}</span></li>
@@ -16,25 +16,26 @@
       <li><span class="label">Invités :</span> <span class="value">{{ event.guests ?? '—' }}</span></li>
       <li><span class="label">Status :</span> <span class="value">{{ event.status ?? '—' }}</span></li>
 
+      <li>
         <span class="value event-genres">
-          {% if event.genres %}
-            {% for genre in event.genres|split(',') %}
-              <span>{{ genre|trim }}</span>
+          {% if event.genres is not empty %}
+            {% for genre in event.genres %}
+              <span class="genre-tag" style="--genre-color: {{ genre.color ?? genre.family.color ?? '#64748b' }};">{{ genre.name }}</span>
             {% endfor %}
           {% else %}
             <i>Genres non renseignés</i>
           {% endif %}
         </span>
+      </li>
 
-
-    {% if event.notes %}
-      <section class="event-notes">
-        <h2 class="notes-title">Notes</h2>
-        <p class="event-notes-full">{{ event.notes|nl2br }}</p>
-      </section>
-    {% endif %}
-
+      {% if event.notes %}
+        <section class="event-notes">
+          <h2 class="notes-title">Notes</h2>
+          <p class="event-notes-full">{{ event.notes|nl2br }}</p>
+        </section>
+      {% endif %}
     </ul>
+
     {% if app.user and app.user.id == event.organizer.id %}
       <div class="account-actions">
         <a href="{{ path('event_edit', { id: event.id }) }}">Éditer cet évènement</a>
@@ -42,7 +43,7 @@
     {% endif %}
 
     {% if app.user and app.user.id != event.organizer.id and app.user.djProfile %}
-    <div class="account-actions"><a href="{{ path('request_apply', { id: event.id }) }}">Se proposer en tant que DJ</a></div>
+      <div class="account-actions"><a href="{{ path('request_apply', { id: event.id }) }}">Se proposer en tant que DJ</a></div>
     {% endif %}
   </section>
   </div>

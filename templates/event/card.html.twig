@@ -6,13 +6,12 @@
     {% if event.location %}<div class="event-meta event-location">{{ event.location }}</div>{% endif %}
     {% if event.guests %}<div class="event-meta event-guests">{{ event.guests }} convives</div>{% endif %}
     {% if event.status %}<div class="event-meta event-status">{{ event.status }}</div>{% endif %}
-    <div class="event-genres">
-      {% if event.genres %}
-        {% for genre in event.genres|split(',') %}
-          <span>{{ genre|trim }}</span>
+    <div class="genre-list">
+      {% if event.genres is not empty %}
+        {% for genre in event.genres %}
+          <span class="genre-tag" style="--genre-color: {{ genre.color ?? genre.family.color ?? '#64748b' }};">{{ genre.name }}</span>
         {% endfor %}
       {% else %}
-        <i>Genres non renseignés</i>
       {% endif %}
     </div>
     {% if event.notes %}
