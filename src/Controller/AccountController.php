@@ -68,13 +68,9 @@ final class AccountController extends AbstractController
         /** @var User $user */
         $user = $this->getUser();
         $djProfile = $user->getDjProfile();
-        $socials = $dm->getRepository(DjSocials::class)->findOneBy([
-            'userId' => (string) $user->getId(),
-        ]);
 
         return $this->render('account/dj/my-dj.html.twig', [
             'djProfile' => $djProfile,
-            'socials' => $socials,
         ]);
     }
 
