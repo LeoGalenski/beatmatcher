@@ -33,7 +33,7 @@
     margin-top: 10px;
 }
 
-.event-genres > span {
+.event-genres > span:not(.genre-tag) {
     font-size: 0.85em;
     padding: 4px 8px;
     background: #f1f3f8;

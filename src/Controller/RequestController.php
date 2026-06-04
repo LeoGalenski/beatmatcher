@@ -14,11 +14,12 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Security\EventRequestVoter;
 
-// Contrôleur invitations / candidatures
+// Controller for Invitations / Applications
 final class RequestController extends AbstractController
 {
-    // Inviter un DJ sur un évènement (Organisateur -> DJ)
+    // Inviting a DJ to an event (Organizer -> DJ)
     #[Route('/djs/{id<\\d+>}/propose', name: 'proposal_create', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
 
@@ -32,7 +33,7 @@ final class RequestController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $eventId = $request->request->get('event_id');
 
-            // Sélectionner un évènement à proposer
+            // Selecting an event to propose
             if (!$eventId) {
                 $this->addFlash('error', 'Sélectionne un évènement.');
             } else {
@@ -62,7 +63,7 @@ final class RequestController extends AbstractController
         ]);
     }
 
-    // Se proposer à un évènement (DJ -> Organisateur)
+    // Propose an event (DJ -> Organizer)
     #[Route('/events/{id<\\d+>}/apply', name: 'request_apply', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
 
@@ -99,12 +100,16 @@ final class RequestController extends AbstractController
         ]);
     }
 
-
+    // Show request details
     #[Route('/request/{id<\\d+>}', name : 'request_details', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
 
     public function showRequest(EventRequest $request): Response
     {        
+        // Security check
+        $this->denyAccessUnlessGranted(EventRequestVoter::VIEW, $request);
+
+
         return $this->render('request/request_details.twig', [
             'request' => $request,
         ]);
@@ -112,52 +117,36 @@ final class RequestController extends AbstractController
     }
 
 
-    // Accepter une invitation ou une candidature
+    // Accept an invite/application
     #[Route('/requests/{id<\\d+>}/accept', name: 'request_accept', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
 
     public function accept(EventRequest $eventRequest, EntityManagerInterface $em): Response
     {
-        /** @var User $user */
-        $user = $this->getUser();
-
-        $isAllowed = $eventRequest->getType() === EventRequest::TYPE_PROPOSAL ?
-            $eventRequest->getDjProfile()->getUser() === $user
-            : $eventRequest->getEvent()->getOrganizer() === $user;
-
-        if (!$isAllowed) {
-            throw $this->createAccessDeniedException();
-        }
+        // Security check
+        $this->denyAccessUnlessGranted(EventRequestVoter::RESPOND, $eventRequest);
 
         $eventRequest->setStatus(EventRequest::STATUS_ACCEPTED);
         $em->flush();
 
-        $this->addFlash('success', 'Requête acceptée.');
+        $this->addFlash('success', 'Demande acceptée.');
 
         return $this->redirectToRoute('account_dashboard');
     }
 
 
-    // Refuser une invitation ou une candidature
+    // Refuse an invite/application
     #[Route('/requests/{id<\\d+>}/refuse', name: 'request_refuse', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
     public function refuse(EventRequest $eventRequest, EntityManagerInterface $em): Response
     {
-        /** @var User $user */
-        $user = $this->getUser();
-
-        $isAllowed = $eventRequest->getType() === EventRequest::TYPE_PROPOSAL ?
-            $eventRequest->getDjProfile()->getUser() === $user
-            : $eventRequest->getEvent()->getOrganizer() === $user;
-
-        if (!$isAllowed) {
-            throw $this->createAccessDeniedException();
-        }
+        // Security check
+        $this->denyAccessUnlessGranted(EventRequestVoter::RESPOND, $eventRequest);
 
         $eventRequest->setStatus(EventRequest::STATUS_REFUSED);
         $em->flush();
 
-        $this->addFlash('success', 'Requête refusée.');
+        $this->addFlash('success', 'Demande refusée.');
 
         return $this->redirectToRoute('account_dashboard');
     }

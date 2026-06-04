@@ -30,8 +30,8 @@
 
         <span class="event-genres">
           {% if event.genres %}
-            {% for genre in event.genres|split(',') %}
-              <span>{{ genre|trim }}</span>
+            {% for genre in event.genres %}
+              <span class="genre-tag" style="--genre-color: {{ genre.color ?? genre.family.color ?? '#64748b' }};">{{ genre.name }}</span>
             {% endfor %}
 
           {% else %}

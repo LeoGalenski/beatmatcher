@@ -4,36 +4,40 @@
 {% set dj = request.djProfile %}
 {% set organizer = event.organizer %}
 
-{% block title %}Notifications{% endblock %}
+{% block title %}Notifications
+{% endblock %}
 
 {% block body %}
-  <div class="container">
-  <div class="surface">
+	<div class="container">
+		<div class="surface">
 
-      {% if request.type == 'application' %}
-        <h1>Candidature DJ</h1>
-        <h2>{{ dj.stageName }} a candidaté pour {{ event.title }}</h2>
-        
-          {% include 'dj/_profile_details.html.twig' %}
+			{% if request.type == 'application' %}
+				<h1>Candidature DJ</h1>
+				<h2>{{ dj.stageName }}
+					a candidaté pour
+					{{ event.title }}</h2>
+
+			{% include 'dj/_profile_details.html.twig' %}
 
 
+			{% elseif request.type == 'proposal' %}
 
-      {% elseif request.type == 'proposal' %}
+				{% include 'request/invite_partial.twig' %}
 
-              {% include 'request/invite_partial.twig' %}
+			{% endif %}
 
-      {% endif %}
-  <form method="post" class="request-actions">
-    <button type="submit" class="request-accept" formaction="{{ path('request_accept', { id: request.id }) }}">
-      Accepter
-    </button>
+			{% if is_granted('EVENT_REQUEST_RESPOND', request) %}
+				<form method="post" class="request-actions">
+					<button type="submit" class="request-accept" formaction="{{ path('request_accept', { id: request.id }) }}">
+						Accepter
+					</button>
 
-    <button type="submit" class="request-refuse" formaction="{{ path('request_refuse', { id: request.id }) }}">
-      Refuser
-    </button>
-  </form>
-
-</div>
-</div>
+					<button type="submit" class="request-refuse" formaction="{{ path('request_refuse', { id: request.id }) }}">
+						Refuser
+					</button>
+				</form>
+			{% endif %}
+		</div>
+	</div>
 
 {% endblock %}
