@@ -8,6 +8,7 @@ use App\Entity\Event;
 use App\Entity\User;
 use App\Form\EventRequestType;
 use App\Repository\EventRepository;
+use App\Repository\EventRequestRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -121,12 +122,23 @@ final class RequestController extends AbstractController
     #[Route('/requests/{id<\\d+>}/accept', name: 'request_accept', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
 
-    public function accept(EventRequest $eventRequest, EntityManagerInterface $em): Response
+    public function accept(EventRequest $eventRequest, EntityManagerInterface $em, EventRequestRepository $eventRequests): Response
     {
         // Security check
         $this->denyAccessUnlessGranted(EventRequestVoter::RESPOND, $eventRequest);
 
+        $event = $eventRequest->getEvent();
+        $event->setDjProfile($eventRequest->getDjProfile());
+        $event->setStatus(Event::STATUS_BOOKED);
+
         $eventRequest->setStatus(EventRequest::STATUS_ACCEPTED);
+
+        foreach ($eventRequests->findBy(['event' => $event, 'status' => EventRequest::STATUS_PENDING]) as $pendingRequest) {
+            if ($pendingRequest !== $eventRequest) {
+                $pendingRequest->setStatus(EventRequest::STATUS_REFUSED);
+            }
+        }
+
         $em->flush();
 
         $this->addFlash('success', 'Demande acceptée.');

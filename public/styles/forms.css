@@ -12,6 +12,16 @@ form label {
     color: var(--text);
 }
 
+.auth-form > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.auth-form > div > label {
+    margin-bottom: 0;
+}
+
 form input,
 form textarea,
 form select {

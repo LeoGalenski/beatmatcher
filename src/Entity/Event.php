@@ -13,6 +13,8 @@ use Doctrine\Common\Collections\ArrayCollection;
 #[ORM\Table(name: 'events')]
 class Event
 {
+    public const STATUS_BOOKED = 'booked';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: 'id', type: 'bigint')]
