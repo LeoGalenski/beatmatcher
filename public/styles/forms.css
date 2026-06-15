@@ -111,6 +111,13 @@ form .form-actions a:hover {
     font-size: 0.95rem;
 }
 
+.help-text, .password-help {
+    margin: 15px 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
 .choice-buttons {
     display: flex;
     flex-direction: column;

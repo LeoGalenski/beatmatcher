@@ -13,7 +13,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
-use Symfony\Component\Validator\Constraints\PasswordStrength;
+use Symfony\Component\Validator\Constraints\Regex;
 
 final class RegistrationType extends AbstractType
 {
@@ -33,11 +33,26 @@ final class RegistrationType extends AbstractType
                 'mapped' => false,
                 'constraints' => [
                     new NotBlank(),
-                    new Length(min: 8, max: 4096),
-                    new PasswordStrength(minScore: PasswordStrength::STRENGTH_MEDIUM),
+                    new Length(
+                        min: 8,
+                        max: 4096,
+                        minMessage: 'Le mot de passe doit contenir au moins {{ limit }} caractères.',
+                    ),
+                    new Regex(
+                        pattern: '/[0-9]/',
+                        message: 'Le mot de passe doit contenir au moins un chiffre.',
+                    ),
+                    new Regex(
+                        pattern: '/[\p{P}\p{S}]/u',
+                        message: 'Le mot de passe doit contenir au moins un caractère spécial.',
+                    ),
                 ],
                 'label' => 'Mot de passe',
-                'attr' => ['autocomplete' => 'new-password'],
+                'help' => 'Au moins 8 caractères, avec au moins un chiffre et un caractère spécial.',
+                'help_attr' => ['class' => 'password-help'],
+                'attr' => [
+                    'autocomplete' => 'new-password',
+                ],
             ]);
     }
 
