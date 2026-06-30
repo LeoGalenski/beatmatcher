@@ -35,10 +35,34 @@ final class EventRepository extends ServiceEntityRepository
     public function findByOrganizer(User $organizer): array
     {
         return $this->createQueryBuilder('e')
-            ->andWhere('e.organizer = :organizer')
+            ->Where('e.organizer = :organizer')
             ->setParameter('organizer', $organizer)
             ->orderBy('e.startsAt', 'ASC')
             ->getQuery()
             ->getResult();
+    }
+    
+    // Search filters
+    /**
+     * @return Event[]
+     */
+    public function searchEvents(array $filters): array
+    {
+        $qb = $this->createQueryBuilder('e');
+
+    if (!empty($filters['genres'])) {
+        $qb
+            ->join('e.genres', 'g')
+            ->andWhere('g IN (:genres)')
+            ->setParameter('genres', $filters['genres']);
+    }
+
+    if (!empty($filters['type'])) {
+        $qb
+            ->andWhere('e.type IN (:types)')
+            ->setParameter('types', $filters['types']);
+    }
+    
+        return $qb ->getQuery() ->getResult();
     }
 }

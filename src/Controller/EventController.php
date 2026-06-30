@@ -11,6 +11,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Event;
 use App\Form\EventType;
 use App\Repository\EventRepository;
+use ArrayObject;
 
 // Contrôleur pour Events
 final class EventController extends AbstractController
@@ -23,6 +24,25 @@ final class EventController extends AbstractController
         return $this->render('event/list.html.twig', [
             'events' => $events->findUpcoming(),
         ]);
+    }
+
+    // Filtrer des events
+    #[Route('/events', name: 'events', methods: ['GET'])]
+
+    public function search(EventRepository $events, Request $request): Response
+    {
+        $searchEvent = $this->createForm(SearchEventType::class, $filters);
+        $searchEvent->handleRequest($request);
+        if ($searchEvent->isSubmitted()) {
+
+            $this->searchEvent($filters).getData();
+
+            return $this->render('event/list.html.twig', [
+
+                'events' => $events->searchEvents($filters),
+
+            ]);
+        }
     }
 
     // Détails d'un Event
