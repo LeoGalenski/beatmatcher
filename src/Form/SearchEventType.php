@@ -13,12 +13,12 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-final class EventType extends AbstractType
+final class SearchEventType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('type', ChoiceType::class, [
+            ->add('types', ChoiceType::class, [
                 'label' => 'Nature de l\'évènement',
                 'required' => false,
                 'choices' => [
@@ -37,6 +37,7 @@ final class EventType extends AbstractType
             ->add('startsAt', DateTimeType::class, [
                 'label' => 'Date et heure',
                 'widget' => 'single_text',
+                'required' => false,
             ])
             ->add('location', TextType::class, [
                 'label' => 'Lieu',
@@ -70,8 +71,8 @@ final class EventType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'csrf_token_id' => 'submit',
-            'csrf_protection' => true,
+            'csrf_protection' => false,
+            'method' => 'GET',
         ]);
     }
 }

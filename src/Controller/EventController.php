@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Event;
 use App\Form\EventType;
+use App\Form\SearchEventType;
 use App\Repository\EventRepository;
 use ArrayObject;
 
@@ -19,31 +20,28 @@ final class EventController extends AbstractController
     // Page des events
     #[Route('/events', name: 'events', methods: ['GET'])]
 
-    public function index(EventRepository $events): Response
+    public function index(EventRepository $events, Request $request): Response
     {
-        return $this->render('event/list.html.twig', [
-            'events' => $events->findUpcoming(),
-        ]);
-    }
-
-    // Filtrer des events
-    #[Route('/events', name: 'events', methods: ['GET'])]
-
-    public function search(EventRepository $events, Request $request): Response
-    {
-        $searchEvent = $this->createForm(SearchEventType::class, $filters);
+        $searchEvent = $this->createForm(SearchEventType::class);
         $searchEvent->handleRequest($request);
-        if ($searchEvent->isSubmitted()) {
 
-            $this->searchEvent($filters).getData();
+        if ($searchEvent->isSubmitted() && $searchEvent->isValid()) {
+
+            $filters = $searchEvent->getData();
 
             return $this->render('event/list.html.twig', [
 
                 'events' => $events->searchEvents($filters),
+                'form' => $searchEvent->createView(),
 
             ]);
         }
+        return $this->render('event/list.html.twig', [
+            'events' => $events->findUpcoming(),
+            'form' => $searchEvent->createView(),
+        ]);
     }
+
 
     // Détails d'un Event
     #[Route('/events/{id<\\d+>}', name: 'event_details', methods: ['GET'])]

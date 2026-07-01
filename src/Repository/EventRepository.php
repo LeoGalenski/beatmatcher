@@ -57,9 +57,9 @@ final class EventRepository extends ServiceEntityRepository
             ->setParameter('genres', $filters['genres']);
     }
 
-    if (!empty($filters['type'])) {
+    if (!empty($filters['types'])) {
         $qb
-            ->andWhere('e.type IN (:types)')
+            ->andWhere('e.types IN (:types)')
             ->setParameter('types', $filters['types']);
     }
     
