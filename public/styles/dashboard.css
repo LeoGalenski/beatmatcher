@@ -8,15 +8,15 @@
     flex: 0 0 100%;
 }
 
-.account-section {
+.split-section {
     display: flex;
     flex-direction: column;
+    margin-bottom: 50px;
     gap: 15px;
     flex: 1 1 320px;
 }
-
-h3 {
-    margin: auto;
+.split-section:last-of-type {
+    margin-bottom: 0;
 }
 
 .account-button {

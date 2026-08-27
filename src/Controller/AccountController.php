@@ -24,7 +24,7 @@ final class AccountController extends AbstractController
         return $this->render('account/dashboard.html.twig');
     }
 
-    // Afficher le profil de l'utilisateur
+    // Afficher le profil de l'organisateur
     #[Route('/dashboard/account', name: 'account', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
     public function accountDetails(): Response
@@ -37,7 +37,7 @@ final class AccountController extends AbstractController
     }
 
 
-    // Modifier le profil de l'utilisateur
+    // Modifier le profil de l'organisateur
     #[Route('/dashboard/account/edit', name: 'account_edit', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
     public function accountEdit(Request $request, EntityManagerInterface $em): Response
@@ -61,12 +61,15 @@ final class AccountController extends AbstractController
     // Afficher le profil DJ de l'utilisateur
     #[Route('/account/dj/profile', name: 'my_dj_profile', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
-    public function djProfile(): Response
+    public function djProfile(EventRepository $events): Response
     {
         /** @var User $user */
         $user = $this->getUser();
+        $djProfile = $user->getDjProfile();
+
         return $this->render('account/dj/my-dj.html.twig', [
-            'djProfile' => $user->getDjProfile(),
+            'djProfile' => $djProfile,
+            'events' => $djProfile ? $events->findByDjProfile($djProfile) : [],
         ]);
     }
 
@@ -85,16 +88,17 @@ final class AccountController extends AbstractController
     // Afficher les propositions envoyées à un DJ par un organisateur
     #[Route('/account/my-proposals', name: 'sent_proposals', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
-    public function proposals(EventRequestRepository $proposals): Response
+    public function proposals(EventRequestRepository $request): Response
     {
         /** @var User $user */
         $user = $this->getUser();
         return $this->render('account/my-proposals.html.twig', [
-            'proposals' => $proposals->findProposalsForOrganizer($user),
+            'proposals' => $request->findProposalsForOrganizer($user),
+            'applications' => $request->findApplicationsForOrganizer($user)
         ]);
     }
 
-    // Afficher les applications envoyées par un DJ pour un évènement
+    // Afficher les candidatures envoyées par un DJ pour un évènement
     #[Route('/account/dj/my-applications', name: 'sent_applications', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
     public function djApplications(EventRequestRepository $requests): Response
@@ -107,7 +111,7 @@ final class AccountController extends AbstractController
         ]);
     }
 
-    // Afficher les propositions d'un organisateur par un DJ
+    // Afficher les propositions d'évènements pour un DJ
     #[Route('/account/dj/my-dj-proposals', name: 'dj_proposals', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
     public function djProposals(EventRequestRepository $requests): Response

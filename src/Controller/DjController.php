@@ -9,36 +9,41 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ODM\MongoDB\DocumentManager;
 use App\Entity\DjProfile;
 use App\Form\DjProfileType;
+use App\Form\SearchDjType;
 use App\Entity\User;
 use App\Repository\DjProfileRepository;
-use App\Document\DjSocials;
 
 // Contrôleur pour DJ
 final class DjController extends AbstractController
 {
     // Page des DJ
     #[Route('/djs', name: 'djs', methods: ['GET'])]
-    public function index(DjProfileRepository $profiles): Response
+    public function index(DjProfileRepository $profiles, Request $request): Response
     {
+        $searchDj = $this->createForm(SearchDjType::class);
+        $searchDj->handleRequest($request);
+
+        $djList = $profiles->findAllOrdered();
+
+        if ($searchDj->isSubmitted() && $searchDj->isValid()) {
+            $djList = $profiles->searchDjs($searchDj->getData());
+        }
+
         return $this->render('dj/list.html.twig', [
-            'djs' => $profiles->findAllOrdered(),
+            'djs' => $djList,
+            'form' => $searchDj->createView(),
+            'filtersActive' => $searchDj->isSubmitted(),
         ]);
     }
 
     // Détails d'un DJ
     #[Route('/djs/{id<\\d+>}', name: 'dj_profile', methods: ['GET'])]
-    public function show(DjProfile $djProfile, DocumentManager $dm): Response
+    public function show(DjProfile $djProfile): Response
     {
-        $socials = $dm->getRepository(DjSocials::class)->findOneBy([
-            'userId' => (string) $djProfile->getUser()->getId(),
-        ]);
-
         return $this->render('dj/profile.html.twig', [
             'dj' => $djProfile,
-            'socials' => $socials,
         ]);
     }
 
@@ -62,24 +67,13 @@ final class DjController extends AbstractController
     #[Route('/dj/profile', name: 'dj_profile_edit', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
 
-    public function editProfile(Request $request, EntityManagerInterface $em, DocumentManager $dm): Response
+    public function editProfile(Request $request, EntityManagerInterface $em): Response
     {
         /** @var User $user */
         $user = $this->getUser();
         $profile = $user->getDjProfile() ?: (new DjProfile())->setUser($user);
 
-        // MongoDB : Socials
-        $meta = $dm->getRepository(DjSocials::class)->findOneBy([
-            'userId' => (string) $user->getId(),
-        ]);
-
-        $form = $this->createForm(DjProfileType::class, $profile, [
-            'links_data' => [
-                'soundcloud' => $meta?->getSoundcloud(),
-                'youtube' => $meta?->getYoutube(),
-                'instagram' => $meta?->getInstagram(),
-            ],
-        ]);
+        $form = $this->createForm(DjProfileType::class, $profile);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -95,19 +89,6 @@ final class DjController extends AbstractController
 
             $em->persist($profile);
             $em->flush();
-
-            $soundcloud = trim((string) $form->get('soundcloud')->getData());
-            $youtube = trim((string) $form->get('youtube')->getData());
-            $instagram = trim((string) $form->get('instagram')->getData());
-
-            // MongoDB : Socials
-            $meta = $meta ?: (new DjSocials())->setUserId((string) $user->getId());
-            $meta->setSoundcloud($soundcloud !== '' ? $soundcloud : null);
-            $meta->setYoutube($youtube !== '' ? $youtube : null);
-            $meta->setInstagram($instagram !== '' ? $instagram : null);
-
-            $dm->persist($meta);
-            $dm->flush();
 
             $this->addFlash('success', 'Profil DJ mis à jour.');
 

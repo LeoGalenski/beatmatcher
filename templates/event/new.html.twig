@@ -4,17 +4,49 @@
 
 {% block body %}
   <div class="container">
+  <div class="surface">
     <h1>Nouvel évènement</h1>
+
     {{ form_start(form, { attr: {'data-controller': 'csrf-protection'} }) }}
       {{ form_errors(form) }}
       {{ form_row(form.title) }}
-      {{ form_row(form.type) }}
+      <div class="choice-buttons">
+        {{ form_label(form.type) }}
+        {{ form_errors(form.type) }}
+        <div class="choice-buttons-options">
+        {% for typeField in form.type %}
+          {{ form_widget(typeField, {'attr': {'class': 'choice-button-input'}}) }}
+          <label class="choice-button" for="{{ typeField.vars.id }}">{{ typeField.vars.label }}</label>
+        {% endfor %}
+        </div>
+      </div>
+      {% do form.type.setRendered %}
       {{ form_row(form.startsAt) }}
       {{ form_row(form.location) }}
       {{ form_row(form.guests) }}
-      {{ form_row(form.genres) }}
+      <div class="genre-picker">
+        {{ form_label(form.genres) }}
+        {{ form_errors(form.genres) }}
+        {% set currentFamily = null %}
+        {% for genreField in form.genres %}
+          {% set family = genreField.vars.attr['data-family'] ?? 'Autres' %}
+          {% set color = genreField.vars.attr['data-color'] ?? '#64748b' %}
+          {% if family != currentFamily %}
+            {% if not loop.first %}</div></div>{% endif %}
+            <div class="genre-picker-family">
+              <div class="genre-picker-title">{{ family }}</div>
+              <div class="genre-picker-options">
+            {% set currentFamily = family %}
+          {% endif %}
+          {{ form_widget(genreField, {'attr': {'class': 'genre-option-input'}}) }}
+          <label class="genre-option" for="{{ genreField.vars.id }}" style="--genre-color: {{ color }};">{{ genreField.vars.label }}</label>
+          {% if loop.last %}</div></div>{% endif %}
+        {% endfor %}
+        {% do form.genres.setRendered %}
+      </div>
       {{ form_row(form.notes) }}
       <button type="submit">Créer</button>
     {{ form_end(form) }}
+  </div>
   </div>
 {% endblock %}

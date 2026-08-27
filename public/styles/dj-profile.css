@@ -1,26 +1,18 @@
-.dj-show {
-    width: var(--shell-width);
-    max-width: 900px;
-    margin: 30px auto;
-    background: var(--surface);
-    border-radius: var(--radius);
-    padding: 24px;
-    box-shadow: var(--shadow);
-}
 
-.dj-show_header {
+.dj-header {
     display: flex;
-    margin-bottom: 16px;
+    margin: 20px auto 30px;
     justify-content: center;
     gap: 5%;
 }
 
-.dj-avatar {
-    width: 150px;
-    height: 150px;
-    border-radius: 5%;
+.dj-picture {
+    width: 40%;
+    height: 250px;
+    border-radius: 20px;
     overflow: hidden;
     background: #e0e0e0;
+    background-position: center;
 }
 
 .dj-avatar img {
@@ -29,12 +21,18 @@
     align-items: center;
 }
 
-.dj-meta h1 {
-    margin-bottom: 6px;
+.dj-meta {
+    width: 40%;
 }
 
-.dj-meta p {
-    margin: 4px 0;
+.dj-meta > * {
+    margin: 15px auto;
+}
+
+.dj-bio {
+    width: 50%;
+    margin: auto;
+    text-align: center;
 }
 
 .dj-show section {
@@ -52,4 +50,13 @@
 .dj-show .dj-socials ul {
     display: flex;
     justify-content: space-evenly;
+}
+
+.dj-socials {
+    display: flex;
+    flex: auto;
+    justify-content: space-evenly;
+}
+
+.social {
 }

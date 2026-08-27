@@ -1,27 +1,32 @@
-<a href="{{ path('event_details', { id: event.id }) }}" class="card">
-  <div class="event-card">
+<article class="card event-card">
+  <a href="{{ path('event_details', { id: event.id }) }}" class="event-card-link">
     <div class="event-title">{{ event.title ?? 'Sans titre' }}</div>
     {% if event.type %}<div class="event-meta event-type">{{ event.type }}</div>{% endif %}
     {% if event.startsAt %}<div class="event-meta event-date">{{ event.startsAt|date('d/m/Y H:i') }}</div>{% endif %}
     {% if event.location %}<div class="event-meta event-location">{{ event.location }}</div>{% endif %}
     {% if event.guests %}<div class="event-meta event-guests">{{ event.guests }} convives</div>{% endif %}
-    {% if event.status %}<div class="event-meta event-status">{{ event.status }}</div>{% endif %}
-    <div class="event-genres">
-      {% if event.genres %}
-        {% for genre in event.genres|split(',') %}
-          <span>{{ genre|trim }}</span>
+    <div class="genre-list">
+      {% if event.genres is not empty %}
+        {% for genre in event.genres %}
+          <span class="genre-tag" style="--genre-color: {{ genre.color ?? genre.family.color ?? '#64748b' }};">{{ genre.name }}</span>
         {% endfor %}
       {% else %}
-        <i>Genres non renseignés</i>
       {% endif %}
     </div>
     {% if event.notes %}
-      <div class="event-notes">{{ event.notes }}</div>
+      <p>{{ event.notes }}</p>
     {% endif %}
-    {% if show_edit ?? false %}
-      <div class="account-actions">
-        <a href="{{ path('event_edit', { id: event.id }) }}">Éditer</a>
+  </a>
+
+  {% if manage_visibility ?? false %}
+    {% if not event.over and not event.booked %}
+      <div class="event-card-actions">
+        <a href="{{ path('event_edit', { id: event.id }) }}">Modifier</a>
+        <form method="post" action="{{ path('event_toggle_visibility', { id: event.id }) }}">
+          <input type="hidden" name="_token" value="{{ csrf_token('visibility_event_' ~ event.id) }}">
+          <button type="submit">{{ event.hidden ? 'Publier' : 'Masquer' }}</button>
+        </form>
       </div>
     {% endif %}
-  </div>
-</a>
+  {% endif %}
+</article>

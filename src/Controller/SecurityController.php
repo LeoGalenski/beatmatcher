@@ -10,6 +10,8 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\User;
+use App\Form\RegistrationType;
+
 
 class SecurityController extends AbstractController
 {
@@ -24,52 +26,37 @@ class SecurityController extends AbstractController
         return $this->render('security/login.html.twig', ['last_username' => $lastUsername, 'error' => $error]);
     }
 
-    // Créer un compte user
+    // Create User account
     #[Route(path: '/register', name: 'app_register', methods: ['GET', 'POST'])]
-    public function register(
-        Request $request,
-        EntityManagerInterface $em,
-        UserPasswordHasherInterface $passwordHasher
-    ): Response {
+    public function register(Request $request, EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher): Response {
         if ($this->getUser()) {
             return $this->redirectToRoute('account_dashboard');
         }
 
-        $error = null;
+        $user = new User();
+        $form = $this->createForm(RegistrationType::class, $user);
+        $form->handleRequest($request);
 
-        if ($request->isMethod('POST')) {
-            $payload = $request->getPayload();
-            $email = trim((string) $payload->get('email', ''));
-            $plainPassword = (string) $payload->get('password', '');
+        if ($form->isSubmitted() && $form->isValid()) {
+            $plainPassword = $form->get('plainPassword')->getData();
+            $user->setPasswordHash($passwordHasher->hashPassword($user, $plainPassword));
 
-            if ($email === '' || $plainPassword === '') {
-                $error = 'Email et mot de passe sont requis.';
-            } elseif ($em->getRepository(User::class)->findOneBy(['email' => $email])) {
-                $error = 'Un compte existe déjà avec cet email.';
-            } else {
-                $user = new User();
-                $user->setEmail($email);
-                $user->setPasswordHash($passwordHasher->hashPassword($user, $plainPassword));
+            $em->persist($user);
+            $em->flush();
 
-                $em->persist($user);
-                $em->flush();
-
-                $this->addFlash('success', 'Compte créé. Vous pouvez vous connecter.');
-
-                return $this->redirectToRoute('app_login');
-            }
+            return $this->redirectToRoute('app_login');
         }
 
         return $this->render('security/register.html.twig', [
-            'last_username' => $request->getPayload()->get('email', ''),
-            'error' => $error,
+            'form' => $form,
         ]);
     }
 
-    // Se déconnecter (Symfony)
+
+    // Logout (Symfony)
     #[Route(path: '/logout', name: 'app_logout')]
     public function logout(): void
     {
-        throw new \LogicException('This method can be blank - it will be intercepted by the logout key on your firewall.');
+        throw new \LogicException('');
     }
 }

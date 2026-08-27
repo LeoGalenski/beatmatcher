@@ -1,18 +1,18 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}
-	{{ 'Mes demandes DJ' }}
+	{{ 'Candidatures envoyées' }}
 {% endblock %}
 
 {% block body %}
 
 	<div class="container">
-		<h2>Mes demandes DJ</h2>
-		<div class="card-grid">
-			{% for application in applications %}
-				{% include 'request/application_card.html.twig' with { application } %}
-			{% endfor %}
-		</div>
+			<h2>Candidatures envoyées</h2>
+			<div class="card-grid">
+				{% for application in applications %}
+					{% include 'request/request_card.twig' with { request: application, variant: 'sent' } %}
+				{% endfor %}
+			</div>
 	</div>
 
 {% endblock %}

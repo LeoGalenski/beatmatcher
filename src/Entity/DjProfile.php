@@ -32,17 +32,15 @@ class DjProfile
     #[ORM\Column(name: 'base_rate', type: 'integer', nullable: true)]
     private ?int $baseRate = null;
 
-    #[ORM\Column(name: 'genres', type: 'string', length: 255, nullable: true)]
-    private ?string $genres = null;
+    #[ORM\ManyToMany(targetEntity: Genre::class, inversedBy: 'djProfiles')]
+    #[ORM\JoinTable(name: 'dj_profile_genre')]
+    private Collection $genres;
 
     #[ORM\Column(name: 'location', type: 'string', length: 120, nullable: true)]
     private ?string $location = null;
 
     #[ORM\Column(name: 'photo_data', type: Types::BLOB, nullable: true, columnDefinition: 'LONGBLOB')]
     private $photoData = null;
-
-    #[ORM\Column(name: 'links', type: 'json', nullable: true)]
-    private ?array $links = null;
 
     #[ORM\OneToMany(mappedBy: 'djProfile', targetEntity: Event::class)]
     private Collection $events;
@@ -53,11 +51,21 @@ class DjProfile
     #[ORM\OneToMany(mappedBy: 'djProfile', targetEntity: Review::class)]
     private Collection $reviews;
 
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $soundcloud = null;
+
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $youtube = null;
+
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $instagram = null;
+
     public function __construct()
     {
         $this->events = new ArrayCollection();
         $this->eventRequests = new ArrayCollection();
         $this->reviews = new ArrayCollection();
+        $this->genres = new ArrayCollection();
     }
 
     public function getId(): ?string
@@ -101,18 +109,6 @@ class DjProfile
         return $this;
     }
 
-    public function getGenres(): ?string
-    {
-        return $this->genres;
-    }
-
-    public function setGenres(?string $genres): static
-    {
-        $this->genres = $genres;
-
-        return $this;
-    }
-
     public function getLocation(): ?string
     {
         return $this->location;
@@ -137,18 +133,6 @@ class DjProfile
         return $this;
     }
 
-    public function getLinks(): ?array
-    {
-        return $this->links;
-    }
-
-    public function setLinks(?array $links): static
-    {
-        $this->links = $links;
-
-        return $this;
-    }
-
     public function getUser(): ?User
     {
         return $this->user;
@@ -157,6 +141,42 @@ class DjProfile
     public function setUser(User $user): static
     {
         $this->user = $user;
+
+        return $this;
+    }
+
+        public function getSoundcloud(): ?string
+    {
+        return $this->soundcloud;
+    }
+
+    public function setSoundcloud(?string $soundcloud): static
+    {
+        $this->soundcloud = $soundcloud;
+
+        return $this;
+    }
+
+    public function getYoutube(): ?string
+    {
+        return $this->youtube;
+    }
+
+    public function setYoutube(?string $youtube): static
+    {
+        $this->youtube = $youtube;
+
+        return $this;
+    }
+
+    public function getInstagram(): ?string
+    {
+        return $this->instagram;
+    }
+
+    public function setInstagram(?string $instagram): static
+    {
+        $this->instagram = $instagram;
 
         return $this;
     }
@@ -247,6 +267,31 @@ class DjProfile
                 $review->setDjProfile(null);
             }
         }
+
+        return $this;
+    }
+
+
+    /**
+     * @return Collection<int, Genre>
+     */
+    public function getGenres(): Collection
+    {
+        return $this->genres;
+    }
+
+    public function addGenre(Genre $genre): static
+    {
+        if (!$this->genres->contains($genre)) {
+            $this->genres->add($genre);
+        }
+
+        return $this;
+    }
+
+    public function removeGenre(Genre $genre): static
+    {
+        $this->genres->removeElement($genre);
 
         return $this;
     }

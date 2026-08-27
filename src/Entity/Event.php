@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\Common\Collections\ArrayCollection;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'events')]
 class Event
 {
+    public const STATUS_AVAILABLE = 'available';
+    public const STATUS_HIDDEN = 'hidden';
+    public const STATUS_BOOKED = 'booked';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: 'id', type: 'bigint')]
@@ -39,14 +44,15 @@ class Event
     #[ORM\Column(name: 'guests', type: 'integer', nullable: true)]
     private ?int $guests = null;
 
-    #[ORM\Column(name: 'genres', type: 'string', length: 255, nullable: true)]
-    private ?string $genres = null;
+    #[ORM\ManyToMany(targetEntity: Genre::class, inversedBy: 'events')]
+    #[ORM\JoinTable(name: 'event_genre')]
+    private Collection $genres;
 
     #[ORM\Column(name: 'notes', type: 'text', nullable: true)]
     private ?string $notes = null;
 
-    #[ORM\Column(name: 'status', type: 'string', length: 20, nullable: true)]
-    private ?string $status = null;
+    #[ORM\Column(name: 'status', type: 'string', length: 20, options: ['default' => self::STATUS_AVAILABLE])]
+    private string $status = self::STATUS_AVAILABLE;
 
     #[ORM\Column(name: 'created_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $createdAt = null;
@@ -55,6 +61,7 @@ class Event
     {
         $this->startsAt = new \DateTimeImmutable();
         $this->createdAt = new \DateTimeImmutable();
+        $this->genres = new ArrayCollection();
     }
 
     public function getId(): ?string
@@ -122,18 +129,6 @@ class Event
         return $this;
     }
 
-    public function getGenres(): ?string
-    {
-        return $this->genres;
-    }
-
-    public function setGenres(?string $genres): static
-    {
-        $this->genres = $genres;
-
-        return $this;
-    }
-
     public function getNotes(): ?string
     {
         return $this->notes;
@@ -146,16 +141,60 @@ class Event
         return $this;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): string
     {
         return $this->status;
     }
 
-    public function setStatus(?string $status): static
+    public function setStatus(string $status): static
     {
         $this->status = $status;
 
         return $this;
+    }
+
+    public function publish(): static
+    {
+        $this->status = self::STATUS_AVAILABLE;
+
+        return $this;
+    }
+
+    public function hide(): static
+    {
+        $this->status = self::STATUS_HIDDEN;
+
+        return $this;
+    }
+
+    public function book(DjProfile $djProfile): static
+    {
+        $this->djProfile = $djProfile;
+        $this->status = self::STATUS_BOOKED;
+
+        return $this;
+    }
+
+    public function isHidden(): bool
+    {
+        return $this->status === self::STATUS_HIDDEN;
+    }
+
+    public function isBooked(): bool
+    {
+        return $this->status === self::STATUS_BOOKED || $this->djProfile !== null;
+    }
+
+    public function isOver(?\DateTimeImmutable $now = null): bool
+    {
+        return $this->startsAt < ($now ?? new \DateTimeImmutable());
+    }
+
+    public function isPubliclyAvailable(?\DateTimeImmutable $now = null): bool
+    {
+        return $this->status === self::STATUS_AVAILABLE
+            && $this->djProfile === null
+            && !$this->isOver($now);
     }
 
     public function getCreatedAt(): ?\DateTimeImmutable
@@ -190,6 +229,31 @@ class Event
     public function setOrganizer(?User $organizer): static
     {
         $this->organizer = $organizer;
+
+        return $this;
+    }
+
+
+    /**
+     * @return Collection<int, Genre>
+    */
+    public function getGenres(): Collection
+    {
+        return $this->genres;
+    }
+
+    public function addGenre(Genre $genre): static
+    {
+        if (!$this->genres->contains($genre)) {
+            $this->genres->add($genre);
+        }
+
+        return $this;
+    }
+
+    public function removeGenre(Genre $genre): static
+    {
+        $this->genres->removeElement($genre);
 
         return $this;
     }

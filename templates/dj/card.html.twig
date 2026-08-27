@@ -1,15 +1,22 @@
 <a href="{{ path('dj_profile', { id: dj.id }) }}" class="card dj-card">
-  <div class="dj-picture" style="background-image: url('{{ path('dj_photo', { id: dj.id }) }}');"></div>
+  {% set bio = dj.bio ?? 'Aucune bio pour le moment.' %}
+  <div class="dj-thumbnail" style="background-image: url('{{ path('dj_photo', { id: dj.id }) }}');"></div>
   <div class="dj-profile">
-    <div class="dj-name">{{ dj.stageName ?? 'DJ sans nom' }}</div>
-    <div class="dj-bio">{{ dj.bio ?? 'Aucune bio pour le moment.' }}</div>
-    <div class="dj-genres">
-      {% if dj.genres %}
-        {% for genre in dj.genres|split(',') %}
-          <span>{{ genre|trim }}</span>
+    <div class="dj-name">
+      {{ dj.stageName ?? 'DJ sans nom' }}
+    </div>
+    <div class="dj-location">
+      {{ dj.location ?? 'Localisation inconnue' }}
+    </div>
+    <div class="genre-list">
+      {% if dj.genres is not empty %}
+        {% for genre in dj.genres %}
+          <span class="genre-tag" style="--genre-color: {{ genre.color ?? genre.family.color ?? '#64748b' }};">{{ genre.name }}</span>
         {% endfor %}
       {% endif %}
     </div>
-    <div class="dj-location">{{ dj.location ?? 'Localisation inconnue' }}</div>
+    <div class="dj-bio">
+      {{ bio|slice(0, 120) ~ (bio|length > 120 ? '...' : '') }}
+    </div>
   </div>
 </a>

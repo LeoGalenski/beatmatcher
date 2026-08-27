@@ -1,0 +1,49 @@
+
+        <h1>Invitation</h1>
+
+        <h2>{{ organizer.firstname }} vous propose de participer à</h2>
+
+        <section class="request-details">
+
+        <div class="event-title"><h2>{{ event.title ?? 'Sans titre' }}</h2></div>
+
+        {% if event.type %}
+          <span class="event-meta event-type">{{ event.type }}</span>
+        {% endif %}
+
+        {% if event.startsAt %}
+          <span class="event-meta event-date">{{ event.startsAt|date('d/m/Y H:i') }}</span>
+        {% endif %}
+
+        {% if event.location %}
+          <span class="event-meta event-location">{{ event.location }}</span>
+        {% endif %}
+
+        {% if event.guests %}
+          <span class="event-meta event-guests">{{ event.guests }}
+            convives</span>
+        {% endif %}
+
+        <span class="event-genres">
+          {% if event.genres %}
+            {% for genre in event.genres %}
+              <span class="genre-tag" style="--genre-color: {{ genre.color ?? genre.family.color ?? '#64748b' }};">{{ genre.name }}</span>
+            {% endfor %}
+
+          {% else %}
+            <i>Genres non renseignés</i>
+          {% endif %}
+        </span>
+
+        {% if event.notes %}
+          <span class="event-notes">{{ event.notes }}</span>
+        {% endif %}
+
+        
+        {% if request.message %}
+        <section class="request-message">
+          <i>{{ request.message }}</i>
+        </section>
+
+        </section>
+        {% endif %}

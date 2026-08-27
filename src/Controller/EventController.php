@@ -9,7 +9,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\Request;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Event;
+use App\Entity\User;
 use App\Form\EventType;
+use App\Form\SearchEventType;
 use App\Repository\EventRepository;
 
 // Contrôleur pour Events
@@ -18,18 +20,34 @@ final class EventController extends AbstractController
     // Page des events
     #[Route('/events', name: 'events', methods: ['GET'])]
 
-    public function index(EventRepository $events): Response
+    public function index(EventRepository $events, Request $request): Response
     {
+        $searchEvent = $this->createForm(SearchEventType::class);
+        $searchEvent->handleRequest($request);
+
+        $eventList = $events->findPubliclyAvailable();
+
+        if ($searchEvent->isSubmitted() && $searchEvent->isValid()) {
+            $eventList = $events->searchEvents($searchEvent->getData());
+        }
+
         return $this->render('event/list.html.twig', [
-            'events' => $events->findUpcoming(),
+            'events' => $eventList,
+            'form' => $searchEvent->createView(),
+            'filtersActive' => $searchEvent->isSubmitted(),
         ]);
     }
+
 
     // Détails d'un Event
     #[Route('/events/{id<\\d+>}', name: 'event_details', methods: ['GET'])]
 
     public function show(Event $event): Response
     {
+        if (!$event->isPubliclyAvailable() && !$this->canViewPrivateEvent($event)) {
+            throw $this->createNotFoundException();
+        }
+
         return $this->render('event/details.html.twig', [
             'event' => $event,
         ]);
@@ -69,6 +87,10 @@ final class EventController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
+        if ($event->isOver() || $event->isBooked()) {
+            throw $this->createAccessDeniedException('Un évènement réservé ou terminé est uniquement consultable.');
+        }
+
         $form = $this->createForm(EventType::class, $event);
         $form->handleRequest($request);
 
@@ -82,6 +104,37 @@ final class EventController extends AbstractController
             'form' => $form->createView(),
             'event' => $event,
         ]);
+    }
+
+    #[Route('/events/{id<\\d+>}/visibility', name: 'event_toggle_visibility', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function toggleVisibility(Event $event, Request $request, EntityManagerInterface $em): Response
+    {
+        if ($event->getOrganizer() !== $this->getUser()) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $submittedToken = $request->request->getString('_token');
+        if (!$this->isCsrfTokenValid('visibility_event_' . $event->getId(), $submittedToken)) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        if ($event->isOver() || $event->isBooked()) {
+            throw $this->createAccessDeniedException('La visibilité de cet évènement ne peut plus être modifiée.');
+        }
+
+        if ($event->isHidden()) {
+            $event->publish();
+            $message = 'L’évènement est maintenant visible.';
+        } else {
+            $event->hide();
+            $message = 'L’évènement est maintenant masqué.';
+        }
+
+        $em->flush();
+        $this->addFlash('success', $message);
+
+        return $this->redirectToRoute('my_events');
     }
 
     // Supprimer un event
@@ -104,6 +157,18 @@ final class EventController extends AbstractController
         $em->remove($event);
         $em->flush();
         $this->addFlash('success', 'Évènement supprimé.');
-        return $this->redirectToRoute('account_dashboard');
+        return $this->redirectToRoute('my_events');
+    }
+
+    private function canViewPrivateEvent(Event $event): bool
+    {
+        $user = $this->getUser();
+
+        if (!$user instanceof User) {
+            return false;
+        }
+
+        return $event->getOrganizer() === $user
+            || $event->getDjProfile()?->getUser() === $user;
     }
 }

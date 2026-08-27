@@ -8,22 +8,25 @@ use App\Entity\Event;
 use App\Entity\User;
 use App\Form\EventRequestType;
 use App\Repository\EventRepository;
+use App\Repository\EventRequestRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Security\EventRequestVoter;
 
-// Contrôleur propositions / candidatures
+// Controller for Invitations / Applications
 final class RequestController extends AbstractController
 {
-    // Proposer un évènement à un DJ (Organisateur -> DJ)
+    // Inviting a DJ to an event (Organizer -> DJ)
     #[Route('/djs/{id<\\d+>}/propose', name: 'proposal_create', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
 
     public function propose(DjProfile $djProfile, Request $request, EventRepository $events, EntityManagerInterface $em): Response
     {
+        /** @var User $user */
         $user = $this->getUser();
         $proposal = new EventRequest();
         $form = $this->createForm(EventRequestType::class, $proposal);
@@ -32,12 +35,12 @@ final class RequestController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $eventId = $request->request->get('event_id');
 
-            // Sélectionner un évènement à proposer
+            // Selecting an event to propose
             if (!$eventId) {
                 $this->addFlash('error', 'Sélectionne un évènement.');
             } else {
                 $event = $events->find($eventId);
-                if ($event === null || $event->getOrganizer() !== $user) {
+                if ($event === null || $event->getOrganizer() !== $user || !$event->isPubliclyAvailable()) {
                     throw $this->createAccessDeniedException();
                 }
 
@@ -49,20 +52,20 @@ final class RequestController extends AbstractController
                 $em->persist($proposal);
                 $em->flush();
 
-                $this->addFlash('success', 'Proposition envoyée.');
+                $this->addFlash('success', 'Invitation envoyée.');
 
                 return $this->redirectToRoute('event_details', ['id' => $event->getId()]);
             }
         }
 
-        return $this->render('request/proposal_form.html.twig', [
+        return $this->render('request/invite_form.html.twig', [
             'djId' => $djProfile->getId(),
-            'events' => $events->findByOrganizer($user),
+            'events' => $events->findAvailableByOrganizer($user),
             'form' => $form->createView(),
         ]);
     }
 
-    // Se proposer à un évènement (DJ -> Organisateur)
+    // Propose an event (DJ -> Organizer)
     #[Route('/events/{id<\\d+>}/apply', name: 'request_apply', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
 
@@ -72,9 +75,14 @@ final class RequestController extends AbstractController
         $user = $this->getUser();
         $djProfile = $user->getDjProfile();
 
-        if (!$djProfile) {
+        if (!$djProfile || $event->getOrganizer() === $user) {
             throw $this->createAccessDeniedException();
         }
+
+        if (!$event->isPubliclyAvailable()) {
+            throw $this->createNotFoundException();
+        }
+
         $application = new EventRequest();
         $form = $this->createForm(EventRequestType::class, $application);
         $form->handleRequest($request);
@@ -99,24 +107,56 @@ final class RequestController extends AbstractController
         ]);
     }
 
-    // Accepter une proposition ou une candidature
+    // Show request details
+    #[Route('/request/{id<\\d+>}', name : 'request_details', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+
+    public function showRequest(EventRequest $request): Response
+    {        
+        // Security check
+        $this->denyAccessUnlessGranted(EventRequestVoter::VIEW, $request);
+
+
+        return $this->render('request/request_details.twig', [
+            'request' => $request,
+        ]);
+            
+    }
+
+
+    // Accept an invite/application
     #[Route('/requests/{id<\\d+>}/accept', name: 'request_accept', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
 
-    public function accept(EventRequest $eventRequest, EntityManagerInterface $em): Response
+    public function accept(
+        EventRequest $eventRequest,
+        Request $request,
+        EntityManagerInterface $em,
+        EventRequestRepository $eventRequests
+    ): Response
     {
-        /** @var User $user */
-        $user = $this->getUser();
+        // Security check
+        $this->denyAccessUnlessGranted(EventRequestVoter::RESPOND, $eventRequest);
 
-        $isAllowed = $eventRequest->getType() === EventRequest::TYPE_PROPOSAL ?
-            $eventRequest->getDjProfile()->getUser() === $user
-            : $eventRequest->getEvent()->getOrganizer() === $user;
-
-        if (!$isAllowed) {
-            throw $this->createAccessDeniedException();
+        if (!$this->isCsrfTokenValid('respond_request_' . $eventRequest->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
         }
 
+        $event = $eventRequest->getEvent();
+        if (!$event->isPubliclyAvailable()) {
+            throw $this->createAccessDeniedException('Cet évènement n’est plus disponible.');
+        }
+
+        $event->book($eventRequest->getDjProfile());
+
         $eventRequest->setStatus(EventRequest::STATUS_ACCEPTED);
+
+        foreach ($eventRequests->findBy(['event' => $event, 'status' => EventRequest::STATUS_PENDING]) as $pendingRequest) {
+            if ($pendingRequest !== $eventRequest) {
+                $pendingRequest->setStatus(EventRequest::STATUS_REFUSED);
+            }
+        }
+
         $em->flush();
 
         $this->addFlash('success', 'Demande acceptée.');
@@ -125,20 +165,16 @@ final class RequestController extends AbstractController
     }
 
 
-    // Refuser une proposition ou une candidature
+    // Refuse an invite/application
     #[Route('/requests/{id<\\d+>}/refuse', name: 'request_refuse', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
-    public function refuse(EventRequest $eventRequest, EntityManagerInterface $em): Response
+    public function refuse(EventRequest $eventRequest, Request $request, EntityManagerInterface $em): Response
     {
-        /** @var User $user */
-        $user = $this->getUser();
+        // Security check
+        $this->denyAccessUnlessGranted(EventRequestVoter::RESPOND, $eventRequest);
 
-        $isAllowed = $eventRequest->getType() === EventRequest::TYPE_PROPOSAL ?
-            $eventRequest->getDjProfile()->getUser() === $user
-            : $eventRequest->getEvent()->getOrganizer() === $user;
-
-        if (!$isAllowed) {
-            throw $this->createAccessDeniedException();
+        if (!$this->isCsrfTokenValid('respond_request_' . $eventRequest->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
         }
 
         $eventRequest->setStatus(EventRequest::STATUS_REFUSED);
