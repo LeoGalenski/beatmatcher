@@ -28,6 +28,7 @@
 
 			{% if is_granted('EVENT_REQUEST_RESPOND', request) %}
 				<form method="post" class="request-actions">
+					<input type="hidden" name="_token" value="{{ csrf_token('respond_request_' ~ request.id) }}">
 					<button type="submit" class="request-accept" formaction="{{ path('request_accept', { id: request.id }) }}">
 						Accepter
 					</button>

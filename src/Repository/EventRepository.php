@@ -3,9 +3,12 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\DjProfile;
 use App\Entity\Event;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -21,9 +24,11 @@ final class EventRepository extends ServiceEntityRepository
     /**
      * @return Event[]
      */
-    public function findUpcoming(): array
+    public function findPubliclyAvailable(): array
     {
-        return $this->createQueryBuilder('e')
+        $qb = $this->createQueryBuilder('e');
+
+        return $this->addPublicAvailabilityCriteria($qb)
             ->orderBy('e.startsAt', 'ASC')
             ->getQuery()
             ->getResult();
@@ -35,9 +40,37 @@ final class EventRepository extends ServiceEntityRepository
     public function findByOrganizer(User $organizer): array
     {
         return $this->createQueryBuilder('e')
-            ->Where('e.organizer = :organizer')
+            ->where('e.organizer = :organizer')
             ->setParameter('organizer', $organizer)
             ->orderBy('e.startsAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return Event[]
+     */
+    public function findAvailableByOrganizer(User $organizer): array
+    {
+        $qb = $this->createQueryBuilder('e')
+            ->andWhere('e.organizer = :organizer')
+            ->setParameter('organizer', $organizer);
+
+        return $this->addPublicAvailabilityCriteria($qb)
+            ->orderBy('e.startsAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return Event[]
+     */
+    public function findByDjProfile(DjProfile $djProfile): array
+    {
+        return $this->createQueryBuilder('e')
+            ->andWhere('e.djProfile = :djProfile')
+            ->setParameter('djProfile', $djProfile)
+            ->orderBy('e.startsAt', 'DESC')
             ->getQuery()
             ->getResult();
     }
@@ -50,19 +83,59 @@ final class EventRepository extends ServiceEntityRepository
     {
         $qb = $this->createQueryBuilder('e');
 
-    if (!empty($filters['genres'])) {
-        $qb
-            ->join('e.genres', 'g')
-            ->andWhere('g IN (:genres)')
-            ->setParameter('genres', $filters['genres']);
+        $this->addPublicAvailabilityCriteria($qb);
+
+        $genres = $filters['genres'] ?? [];
+        if ($genres instanceof Collection) {
+            $genres = $genres->toArray();
+        }
+
+        if ($genres !== []) {
+            $qb
+                ->distinct()
+                ->join('e.genres', 'g')
+                ->andWhere('g IN (:genres)')
+                ->setParameter('genres', $genres);
+        }
+
+        if (!empty($filters['types'])) {
+            $qb
+                ->andWhere('e.type IN (:types)')
+                ->setParameter('types', $filters['types']);
+        }
+
+        $location = trim((string) ($filters['location'] ?? ''));
+        if ($location !== '') {
+            $qb
+                ->andWhere('LOWER(e.location) LIKE :location')
+                ->setParameter('location', '%' . mb_strtolower($location) . '%');
+        }
+
+        if (($filters['dateFrom'] ?? null) instanceof \DateTimeInterface) {
+            $qb
+                ->andWhere('e.startsAt >= :dateFrom')
+                ->setParameter('dateFrom', $filters['dateFrom']);
+        }
+
+        if (($filters['dateTo'] ?? null) instanceof \DateTimeImmutable) {
+            $qb
+                ->andWhere('e.startsAt < :dateTo')
+                ->setParameter('dateTo', $filters['dateTo']->modify('+1 day'));
+        }
+
+        return $qb
+            ->orderBy('e.startsAt', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
-    if (!empty($filters['types'])) {
-        $qb
-            ->andWhere('e.types IN (:types)')
-            ->setParameter('types', $filters['types']);
-    }
-    
-        return $qb ->getQuery() ->getResult();
+    private function addPublicAvailabilityCriteria(QueryBuilder $qb): QueryBuilder
+    {
+        return $qb
+            ->andWhere('e.status = :availableStatus')
+            ->andWhere('e.djProfile IS NULL')
+            ->andWhere('e.startsAt >= :now')
+            ->setParameter('availableStatus', Event::STATUS_AVAILABLE)
+            ->setParameter('now', new \DateTimeImmutable());
     }
 }

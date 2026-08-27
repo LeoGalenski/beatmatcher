@@ -16,6 +16,25 @@
       <div class="account-actions">
         <a href="{{ path('dj_profile_edit') }}">Modifier mon profil DJ</a>
       </div>
+
+      {% set upcomingEvents = events|filter(event => not event.over) %}
+      {% set archivedEvents = events|filter(event => event.over) %}
+
+      {% for section in [
+        { title: 'Mes prestations à venir', items: upcomingEvents },
+        { title: 'Archives', items: archivedEvents }
+      ] %}
+        {% if section.items is not empty %}
+          <section class="event-account-section container">
+            <h2>{{ section.title }}</h2>
+            <div class="card-grid">
+              {% for event in section.items %}
+                {% include 'event/card.html.twig' with { event: event } %}
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+      {% endfor %}
     {% endif %}
   </div>
 {% endblock %}

@@ -7,6 +7,7 @@ namespace App\Repository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Entity\EventRequest;
+use App\Entity\Event;
 use App\Entity\User;
 use App\Entity\DjProfile;
 
@@ -27,12 +28,18 @@ final class EventRequestRepository extends ServiceEntityRepository
     public function findPendingProposalsForDjProfile(DjProfile $djProfile): array
     {
         return $this->createQueryBuilder('er')
+            ->join('er.event', 'e')
             ->andWhere('er.djProfile = :djProfile')
             ->andWhere('er.type = :type')
             ->andWhere('er.status = :status')
+            ->andWhere('e.status = :eventStatus')
+            ->andWhere('e.djProfile IS NULL')
+            ->andWhere('e.startsAt >= :now')
             ->setParameter('djProfile', $djProfile)
             ->setParameter('type', EventRequest::TYPE_PROPOSAL)
             ->setParameter('status', EventRequest::STATUS_PENDING)
+            ->setParameter('eventStatus', Event::STATUS_AVAILABLE)
+            ->setParameter('now', new \DateTimeImmutable())
             ->orderBy('er.createdAt', 'DESC')
             ->getQuery()
             ->getResult();
@@ -65,9 +72,14 @@ final class EventRequestRepository extends ServiceEntityRepository
             ->andWhere('e.organizer = :organizer')
             ->andWhere('er.type = :type')
             ->andWhere('er.status = :status')
+            ->andWhere('e.status = :eventStatus')
+            ->andWhere('e.djProfile IS NULL')
+            ->andWhere('e.startsAt >= :now')
             ->setParameter('organizer', $organizer)
             ->setParameter('type', EventRequest::TYPE_APPLICATION)
             ->setParameter('status', EventRequest::STATUS_PENDING)
+            ->setParameter('eventStatus', Event::STATUS_AVAILABLE)
+            ->setParameter('now', new \DateTimeImmutable())
             ->orderBy('er.createdAt', 'DESC')
             ->getQuery()
             ->getResult();

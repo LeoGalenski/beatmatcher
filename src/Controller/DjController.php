@@ -11,6 +11,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\DjProfile;
 use App\Form\DjProfileType;
+use App\Form\SearchDjType;
 use App\Entity\User;
 use App\Repository\DjProfileRepository;
 
@@ -19,10 +20,21 @@ final class DjController extends AbstractController
 {
     // Page des DJ
     #[Route('/djs', name: 'djs', methods: ['GET'])]
-    public function index(DjProfileRepository $profiles): Response
+    public function index(DjProfileRepository $profiles, Request $request): Response
     {
+        $searchDj = $this->createForm(SearchDjType::class);
+        $searchDj->handleRequest($request);
+
+        $djList = $profiles->findAllOrdered();
+
+        if ($searchDj->isSubmitted() && $searchDj->isValid()) {
+            $djList = $profiles->searchDjs($searchDj->getData());
+        }
+
         return $this->render('dj/list.html.twig', [
-            'djs' => $profiles->findAllOrdered(),
+            'djs' => $djList,
+            'form' => $searchDj->createView(),
+            'filtersActive' => $searchDj->isSubmitted(),
         ]);
     }
 

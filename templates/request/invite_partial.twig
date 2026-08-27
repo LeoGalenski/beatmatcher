@@ -24,10 +24,6 @@
             convives</span>
         {% endif %}
 
-        {% if event.status %}
-          <span class="event-meta event-status">{{ event.status }}</span>
-        {% endif %}
-
         <span class="event-genres">
           {% if event.genres %}
             {% for genre in event.genres %}

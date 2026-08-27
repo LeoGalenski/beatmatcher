@@ -3,8 +3,45 @@
 {% block body %}
   <div class="container">
     <h1>Les évènements</h1>
+
+    <details class="search-panel" {% if filtersActive %}open{% endif %}>
+      <summary>Filtrer les évènements</summary>
+      <div class="search-panel-body">
+        {{ form_start(form, { attr: { class: 'search-form' } }) }}
+          {{ form_errors(form) }}
+
+          <div class="search-form-row">
+            {{ form_row(form.location) }}
+            <div class="search-date-range">
+              {{ form_row(form.dateFrom) }}
+              {{ form_row(form.dateTo) }}
+            </div>
+          </div>
+
+          <div class="choice-buttons">
+            {{ form_label(form.types) }}
+            {{ form_errors(form.types) }}
+            <div class="choice-buttons-options">
+              {% for typeField in form.types %}
+                {{ form_widget(typeField, { attr: { class: 'choice-button-input' } }) }}
+                <label class="choice-button" for="{{ typeField.vars.id }}">{{ typeField.vars.label }}</label>
+              {% endfor %}
+            </div>
+            {% do form.types.setRendered %}
+          </div>
+
+          {% include 'search/_genre_filter.html.twig' with { field: form.genres, label: 'Genres musicaux' } %}
+
+          <div class="form-actions search-actions">
+            <a href="{{ path('events') }}">Réinitialiser</a>
+            <button type="submit">Rechercher</button>
+          </div>
+        {{ form_end(form) }}
+      </div>
+    </details>
+
     {% if events is empty %}
-      <p>Aucun évènement pour l’instant.</p>
+      <p>Aucun évènement ne correspond à la recherche.</p>
     {% endif %}
     <div class="card-grid">
       {% if app.user %}

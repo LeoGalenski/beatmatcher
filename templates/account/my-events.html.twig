@@ -3,20 +3,40 @@
 {% block title %}Mes évènements{% endblock %}
 
 {% block body %}
+  {% set publishedEvents = events|filter(event => event.publiclyAvailable) %}
+  {% set hiddenEvents = events|filter(event => not event.over and event.hidden) %}
+  {% set bookedEvents = events|filter(event => not event.over and event.booked) %}
+  {% set archivedEvents = events|filter(event => event.over) %}
 
-	<section class="container">
-	<h1>Mes évènements</h1>
-	{% if events is empty %}
-		<p>Vous n’avez pas encore créé d’évènement.</p>
-	{% endif %}
-	<div class="card-grid">
-		<a href="{{ path('event_new') }}" class="card event-card create-card">
-			<div class="event-title">+ Créer un évènement</div>
-		</a>
-		{% for event in events %}
-			{% include 'event/card.html.twig' with { event: event } %}
-		{% endfor %}
-	</div>
-    
-</div>
-</section>{% endblock %}
+  <section class="container">
+    <h1>Mes évènements</h1>
+
+    <div class="card-grid event-create-grid">
+      <a href="{{ path('event_new') }}" class="card event-card create-card">
+        <div class="event-title">+ Créer un évènement</div>
+      </a>
+    </div>
+
+    {% if events is empty %}
+      <p>Vous n’avez pas encore créé d’évènement.</p>
+    {% endif %}
+
+    {% for section in [
+      { title: 'Publiés', items: publishedEvents },
+      { title: 'Masqués', items: hiddenEvents },
+      { title: 'Réservés', items: bookedEvents },
+      { title: 'Archives', items: archivedEvents }
+    ] %}
+      {% if section.items is not empty %}
+        <section class="event-account-section">
+          <h2>{{ section.title }}</h2>
+          <div class="card-grid">
+            {% for event in section.items %}
+              {% include 'event/card.html.twig' with { event: event, manage_visibility: true } %}
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+    {% endfor %}
+  </section>
+{% endblock %}

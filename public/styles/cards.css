@@ -101,6 +101,41 @@
     gap: 8px;
 }
 
+.event-card-link {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    color: inherit;
+}
+
+.event-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.event-card-actions form {
+    margin: 0;
+}
+
+.event-card-actions a,
+.event-card-actions button {
+    min-height: 40px;
+    padding: 8px 12px;
+}
+
+.event-account-section {
+    margin-top: 32px;
+}
+
+.event-create-grid {
+    margin-bottom: 24px;
+}
+
 .create-card {
     border: 1px dashed var(--border);
     justify-content: center;
@@ -129,14 +164,9 @@
 .event-type,
 .event-date,
 .event-location,
-.event-guests,
-.event-status {
+.event-guests {
     font-size: 0.95em;
     color: var(--muted);
-}
-
-.event-status {
-    text-transform: capitalize;
 }
 
 .event-notes {
@@ -148,7 +178,6 @@
 .event-date::before { content: "📅"; }
 .event-location::before { content: "📍"; }
 .event-guests::before { content: "👥"; }
-.event-status::before { content: "✅"; }
 .notif-card {
     width: 200px;
 }

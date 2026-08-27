@@ -57,6 +57,75 @@ form button:hover {
     background: #0f1b33;
 }
 
+.search-panel {
+    width: 100%;
+    margin-bottom: 28px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+.search-panel > summary,
+.search-genres > summary {
+    cursor: pointer;
+    font-weight: 700;
+    list-style-position: inside;
+}
+
+.search-panel > summary {
+    padding: 14px 16px;
+}
+
+.search-panel[open] > summary {
+    border-bottom: 1px solid var(--border);
+}
+
+.search-panel-body {
+    padding: 18px;
+}
+
+form.search-form {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+}
+
+.search-form-row {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(320px, 1fr);
+    gap: 18px;
+    align-items: end;
+}
+
+.search-date-range {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.search-genres {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.search-genres > summary {
+    padding: 12px 0;
+}
+
+.search-genres .genre-picker {
+    max-height: 300px;
+    padding: 4px 4px 16px;
+    overflow-y: auto;
+}
+
+.search-actions {
+    justify-content: flex-end;
+}
+
+.search-actions button {
+    margin: 0;
+}
+
 .select-card {
     position: relative;
     cursor: pointer;
@@ -244,5 +313,25 @@ form input.genre-option-input {
     form {
         width: 100%;
         margin: 16px auto;
+    }
+
+    .search-panel-body {
+        padding: 14px;
+    }
+
+    .search-form-row,
+    .search-date-range {
+        grid-template-columns: 1fr;
+    }
+
+    .search-actions {
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
+
+    .search-actions a,
+    .search-actions button {
+        width: 100%;
+        text-align: center;
     }
 }

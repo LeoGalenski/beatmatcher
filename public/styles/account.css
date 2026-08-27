@@ -25,3 +25,8 @@
     padding: 10px;
     color: white;
 }
+
+.account-actions form {
+    display: inline-block;
+    margin-left: 8px;
+}

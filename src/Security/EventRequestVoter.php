@@ -48,7 +48,10 @@ final class EventRequestVoter extends Voter
 
     private function canRespond(EventRequest $request, User $user): bool
     {
-        if ($request->getStatus() !== EventRequest::STATUS_PENDING) {
+        if (
+            $request->getStatus() !== EventRequest::STATUS_PENDING
+            || !$request->getEvent()->isPubliclyAvailable()
+        ) {
             return false;
         }
 

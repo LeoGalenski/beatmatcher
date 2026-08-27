@@ -6,12 +6,13 @@ use App\Entity\Genre;
 use Doctrine\ORM\EntityRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
-use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Callback;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 final class SearchEventType extends AbstractType
 {
@@ -34,18 +35,22 @@ final class SearchEventType extends AbstractType
                 'expanded' => true,
                 'multiple' => true,
             ])
-            ->add('startsAt', DateTimeType::class, [
-                'label' => 'Date et heure',
+            ->add('dateFrom', DateType::class, [
+                'label' => 'Du',
                 'widget' => 'single_text',
+                'input' => 'datetime_immutable',
+                'required' => false,
+            ])
+            ->add('dateTo', DateType::class, [
+                'label' => 'Au',
+                'widget' => 'single_text',
+                'input' => 'datetime_immutable',
                 'required' => false,
             ])
             ->add('location', TextType::class, [
                 'label' => 'Lieu',
                 'required' => false,
-            ])
-            ->add('guests', IntegerType::class, [
-                'label' => 'Nombre de participants',
-                'required' => false,
+                'attr' => ['placeholder' => 'Paris, Lyon...'],
             ])
             ->add('genres', EntityType::class, [
                 'class' => Genre::class,
@@ -73,6 +78,23 @@ final class SearchEventType extends AbstractType
         $resolver->setDefaults([
             'csrf_protection' => false,
             'method' => 'GET',
+            'constraints' => [
+                new Callback(static function (mixed $data, ExecutionContextInterface $context): void {
+                    if (!is_array($data)) {
+                        return;
+                    }
+
+                    $dateFrom = $data['dateFrom'] ?? null;
+                    $dateTo = $data['dateTo'] ?? null;
+
+                    if ($dateFrom instanceof \DateTimeInterface && $dateTo instanceof \DateTimeInterface && $dateFrom > $dateTo) {
+                        $context
+                            ->buildViolation('La date de fin doit être postérieure à la date de début.')
+                            ->atPath('[dateTo]')
+                            ->addViolation();
+                    }
+                }),
+            ],
         ]);
     }
 }

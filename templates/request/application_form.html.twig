@@ -19,7 +19,6 @@
       {% endif %}
     </div>
     <p><strong>Invités :</strong> {{ event.guests ?? '—' }}</p>
-    <p><strong>Status :</strong> {{ event.status ?? '—' }}</p>
     {% if event.notes %}
       <h2>Notes</h2>
       <p>{{ event.notes|nl2br }}</p>

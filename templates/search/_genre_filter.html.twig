@@ -1,0 +1,22 @@
+<details class="search-genres">
+  <summary>{{ label }}</summary>
+  <div class="genre-picker">
+    {{ form_errors(field) }}
+    {% set currentFamily = null %}
+    {% for genreField in field %}
+      {% set family = genreField.vars.attr['data-family'] ?? 'Autres' %}
+      {% set color = genreField.vars.attr['data-color'] ?? '#64748b' %}
+      {% if family != currentFamily %}
+        {% if not loop.first %}</div></div>{% endif %}
+        <div class="genre-picker-family">
+          <div class="genre-picker-title">{{ family }}</div>
+          <div class="genre-picker-options">
+        {% set currentFamily = family %}
+      {% endif %}
+      {{ form_widget(genreField, { attr: { class: 'genre-option-input' } }) }}
+      <label class="genre-option" for="{{ genreField.vars.id }}" style="--genre-color: {{ color }};">{{ genreField.vars.label }}</label>
+      {% if loop.last %}</div></div>{% endif %}
+    {% endfor %}
+    {% do field.setRendered %}
+  </div>
+</details>

@@ -1,0 +1,113 @@
+[
+  {
+    "name": "Electro",
+    "slug": "electro",
+    "color": "#0891b2",
+    "genres": [
+      {"name": "House", "slug": "house"},
+      {"name": "Deep House", "slug": "deep-house"},
+      {"name": "Tech House", "slug": "tech-house"},
+      {"name": "Techno", "slug": "techno"},
+      {"name": "Minimal", "slug": "minimal"},
+      {"name": "Trance", "slug": "trance"},
+      {"name": "EDM", "slug": "edm"},
+      {"name": "Drum and Bass", "slug": "drum-and-bass"},
+      {"name": "Dubstep", "slug": "dubstep"},
+      {"name": "Hardstyle", "slug": "hardstyle"}
+    ]
+  },
+  {
+    "name": "Hip-hop / Rap",
+    "slug": "hip-hop-rap",
+    "color": "#dc2626",
+    "genres": [
+      {"name": "Hip-hop", "slug": "hip-hop"},
+      {"name": "Rap FR", "slug": "rap-fr"},
+      {"name": "Rap US", "slug": "rap-us"},
+      {"name": "Trap", "slug": "trap"},
+      {"name": "Drill", "slug": "drill"},
+      {"name": "Boom Bap", "slug": "boom-bap"},
+      {"name": "Old School Hip-hop", "slug": "old-school-hip-hop"}
+    ]
+  },
+  {
+    "name": "R&B / Soul / Funk",
+    "slug": "rnb-soul-funk",
+    "color": "#db2777",
+    "genres": [
+      {"name": "R&B", "slug": "rnb"},
+      {"name": "Soul", "slug": "soul"},
+      {"name": "Funk", "slug": "funk"},
+      {"name": "Neo Soul", "slug": "neo-soul"},
+      {"name": "Motown", "slug": "motown"},
+      {"name": "New Jack Swing", "slug": "new-jack-swing"}
+    ]
+  },
+  {
+    "name": "Pop / Hits",
+    "slug": "pop-hits",
+    "color": "#eab308",
+    "genres": [
+      {"name": "Pop", "slug": "pop"},
+      {"name": "Dance Pop", "slug": "dance-pop"},
+      {"name": "Top 40", "slug": "top-40"},
+      {"name": "Hits 2000s", "slug": "hits-2000s"},
+      {"name": "Hits 2010s", "slug": "hits-2010s"},
+      {"name": "Hits 2020s", "slug": "hits-2020s"}
+    ]
+  },
+  {
+    "name": "Rock",
+    "slug": "rock",
+    "color": "#7f1d1d",
+    "genres": [
+      {"name": "Rock", "slug": "rock"},
+      {"name": "Indie Rock", "slug": "indie-rock"},
+      {"name": "Pop Rock", "slug": "pop-rock"},
+      {"name": "Alternative Rock", "slug": "alternative-rock"},
+      {"name": "Hard Rock", "slug": "hard-rock"},
+      {"name": "Punk Rock", "slug": "punk-rock"},
+      {"name": "Metal", "slug": "metal"}
+    ]
+  },
+  {
+    "name": "Latin",
+    "slug": "latin",
+    "color": "#f97316",
+    "genres": [
+      {"name": "Reggaeton", "slug": "reggaeton"},
+      {"name": "Salsa", "slug": "salsa"},
+      {"name": "Bachata", "slug": "bachata"},
+      {"name": "Merengue", "slug": "merengue"},
+      {"name": "Cumbia", "slug": "cumbia"},
+      {"name": "Latin Pop", "slug": "latin-pop"},
+      {"name": "Baile Funk", "slug": "baile-funk"}
+    ]
+  },
+  {
+    "name": "Variete",
+    "slug": "variete",
+    "color": "#15ac21",
+    "genres": [
+      {"name": "Variete Francaise", "slug": "variete-francaise"},
+      {"name": "Chanson Francaise", "slug": "chanson-francaise"},
+      {"name": "Annees 80", "slug": "annees-80"},
+      {"name": "Annees 90", "slug": "annees-90"},
+      {"name": "Annees 2000", "slug": "annees-2000"},
+      {"name": "Disco", "slug": "disco"}
+    ]
+  },
+  {
+    "name": "Open Format",
+    "slug": "open-format",
+    "color": "#64748b",
+    "genres": [
+      {"name": "Open Format", "slug": "open-format"},
+      {"name": "Generaliste", "slug": "generaliste"},
+      {"name": "Club Classics", "slug": "club-classics"},
+      {"name": "Wedding Party", "slug": "wedding-party"},
+      {"name": "Corporate", "slug": "corporate"},
+      {"name": "Mashup", "slug": "mashup"}
+    ]
+  }
+]
