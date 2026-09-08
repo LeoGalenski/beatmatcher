@@ -1,44 +1,80 @@
 
 services:
-###> doctrine/doctrine-bundle ###
-  database:
-    image: postgres:${POSTGRES_VERSION:-16}-alpine
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: ${DOCKER_TARGET:-app_prod}
+    restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-app}
-      # You should definitely change the password in production
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-!ChangeMe!}
-      POSTGRES_USER: ${POSTGRES_USER:-app}
+      APP_ENV: ${APP_ENV:-prod}
+      APP_DEBUG: ${APP_DEBUG:-0}
+      APP_SECRET: ${APP_SECRET:-change-this-secret-before-deployment}
+      DEFAULT_URI: ${DEFAULT_URI:-http://localhost:8080}
+      DATABASE_URL: "mysql://${DB_USER:-beatmatcher}:${DB_PASSWORD:-beatmatcher}@database:3306/${DB_NAME:-beatmatcher}?serverVersion=11.8.6-MariaDB&charset=utf8mb4"
+      MESSENGER_TRANSPORT_DSN: "doctrine://default?auto_setup=0"
+      MAILER_DSN: "null://null"
+      MONGODB_URI: "mongodb://${MONGODB_USERNAME:-beatmatcher}:${MONGODB_PASSWORD:-change-this-mongodb-password}@mongodb:27017/${MONGODB_DB:-beatmatcher}?authSource=admin"
+      MONGODB_DB: ${MONGODB_DB:-beatmatcher}
+      RUN_MIGRATIONS: ${RUN_MIGRATIONS:-1}
+    depends_on:
+      database:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8080}:80"
     healthcheck:
-      test: ["CMD", "pg_isready", "-d", "${POSTGRES_DB:-app}", "-U", "${POSTGRES_USER:-app}"]
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "http://localhost/"]
+      interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 60s
-    volumes:
-      - database_data:/var/lib/postgresql/data:rw
-      # You may use a bind-mounted host directory instead, so that it is harder to accidentally remove the volume and lose all your data!
-      # - ./docker/db/data:/var/lib/postgresql/data:rw
-###< doctrine/doctrine-bundle ###
+      start_period: 30s
 
-###> doctrine/mongodb-odm-bundle ###
-  mongodb:
-    # In production, you may want to use a managed database service
-    image: mongodb/mongodb-atlas-local:latest
+  database:
+    image: docker.io/library/mariadb:11.8
+    restart: unless-stopped
     environment:
-      - MONGODB_INITDB_DATABASE=${MONGODB_DB:-app}
-      # You should definitely set a root username and password in production
-      - MONGODB_INITDB_ROOT_USERNAME=${MONGODB_USERNAME:-}
-      - MONGODB_INITDB_ROOT_PASSWORD=${MONGODB_PASSWORD:-}
+      MARIADB_DATABASE: ${DB_NAME:-beatmatcher}
+      MARIADB_USER: ${DB_USER:-beatmatcher}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-beatmatcher}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-change-this-root-password}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
     volumes:
-      - mongodb_data:/data/db:rw
-      # You may use a bind-mounted host directory instead, so that it is harder to accidentally remove the volume and lose all your data!
-      # - ./docker/mongodb/data:/data/db:rw
-###< doctrine/mongodb-odm-bundle ###
+      - database_data:/var/lib/mysql
+
+  mongodb:
+    image: docker.io/library/mongo:7.0
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: ${MONGODB_DB:-beatmatcher}
+      MONGO_INITDB_ROOT_USERNAME: ${MONGODB_USERNAME:-beatmatcher}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGODB_PASSWORD:-change-this-mongodb-password}
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --username
+        - ${MONGODB_USERNAME:-beatmatcher}
+        - --password
+        - ${MONGODB_PASSWORD:-change-this-mongodb-password}
+        - --authenticationDatabase
+        - admin
+        - --eval
+        - db.adminCommand('ping').ok
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    volumes:
+      - mongodb_data:/data/db
 
 volumes:
-###> doctrine/doctrine-bundle ###
   database_data:
-###< doctrine/doctrine-bundle ###
-
-###> doctrine/mongodb-odm-bundle ###
   mongodb_data:
-###< doctrine/mongodb-odm-bundle ###

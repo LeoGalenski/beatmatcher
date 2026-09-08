@@ -1,24 +1,9 @@
 
 services:
-###> doctrine/doctrine-bundle ###
   database:
     ports:
-      - "5432"
-###< doctrine/doctrine-bundle ###
+      - "${DB_PORT:-3307}:3306"
 
-###> symfony/mailer ###
-  mailer:
-    image: axllent/mailpit
-    ports:
-      - "1025"
-      - "8025"
-    environment:
-      MP_SMTP_AUTH_ACCEPT_ANY: 1
-      MP_SMTP_AUTH_ALLOW_INSECURE: 1
-###< symfony/mailer ###
-
-###> doctrine/mongodb-odm-bundle ###
   mongodb:
     ports:
-      - "27017"
-###< doctrine/mongodb-odm-bundle ###
+      - "${MONGODB_PORT:-27018}:27017"
