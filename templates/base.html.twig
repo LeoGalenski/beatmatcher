@@ -28,15 +28,19 @@
 							<a href="{{ path('djs') }}">DJs</a>
 						</li>
 						{% if app.user %}
+							{% set notificationCount = pending_notification_count() %}
 							<span class="nav-account">
 							<li>
 								<a href="{{ path('account_dashboard') }}">Mon compte</a>
 							</li>
 							<li>
-								<a href="{{ path('notifications') }}" class="nav-bell" aria-label="Notifications">
+								<a href="{{ path('notifications') }}" class="nav-bell" aria-label="Notifications{% if notificationCount > 0 %} ({{ notificationCount }} en attente){% endif %}">
 									<svg viewBox="0 0 24 24" aria-hidden="true">
 										<path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6h-1V11a6 6 0 1 0-12 0v5H5a1 1 0 0 0 0 2h14a1 1 0 1 0 0-2Zm-3 0H8V11a4 4 0 1 1 8 0v5Z" fill="currentColor"/>
 									</svg>
+									{% if notificationCount > 0 %}
+										<span class="nav-notification-badge" aria-hidden="true">{{ notificationCount }}</span>
+									{% endif %}
 								</a>
 							</li>
 							<li>

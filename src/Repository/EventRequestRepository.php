@@ -85,6 +85,44 @@ final class EventRequestRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function countPendingForUser(User $user): int
+    {
+        $qb = $this->createQueryBuilder('er')
+            ->select('COUNT(er.id)')
+            ->join('er.event', 'e')
+            ->andWhere('er.status = :requestStatus')
+            ->andWhere('e.status = :eventStatus')
+            ->andWhere('e.djProfile IS NULL')
+            ->andWhere('e.startsAt >= :now')
+            ->setParameter('requestStatus', EventRequest::STATUS_PENDING)
+            ->setParameter('eventStatus', Event::STATUS_AVAILABLE)
+            ->setParameter('now', new \DateTimeImmutable())
+            ->setParameter('applicationType', EventRequest::TYPE_APPLICATION)
+            ->setParameter('user', $user);
+
+        $applications = $qb->expr()->andX(
+            'er.type = :applicationType',
+            'e.organizer = :user'
+        );
+
+        $djProfile = $user->getDjProfile();
+        if ($djProfile === null) {
+            $qb->andWhere($applications);
+        } else {
+            $proposals = $qb->expr()->andX(
+                'er.type = :proposalType',
+                'er.djProfile = :djProfile'
+            );
+
+            $qb
+                ->andWhere($qb->expr()->orX($applications, $proposals))
+                ->setParameter('proposalType', EventRequest::TYPE_PROPOSAL)
+                ->setParameter('djProfile', $djProfile);
+        }
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
+    }
+
 
     // Candidatures de DJ reçues par un organisateur pour un évènement
     /**
