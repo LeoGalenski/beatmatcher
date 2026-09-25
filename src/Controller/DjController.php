@@ -5,7 +5,7 @@ namespace App\Controller;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Doctrine\ORM\EntityManagerInterface;
@@ -14,13 +14,14 @@ use App\Form\DjProfileType;
 use App\Form\SearchDjType;
 use App\Entity\User;
 use App\Repository\DjProfileRepository;
+use App\Service\AnalyticsTracker;
 
 // Contrôleur pour DJ
 final class DjController extends AbstractController
 {
     // Page des DJ
     #[Route('/djs', name: 'djs', methods: ['GET'])]
-    public function index(DjProfileRepository $profiles, Request $request): Response
+    public function index(DjProfileRepository $profiles, Request $request, AnalyticsTracker $analytics): Response
     {
         $searchDj = $this->createForm(SearchDjType::class);
         $searchDj->handleRequest($request);
@@ -28,7 +29,15 @@ final class DjController extends AbstractController
         $djList = $profiles->findAllOrdered();
 
         if ($searchDj->isSubmitted() && $searchDj->isValid()) {
-            $djList = $profiles->searchDjs($searchDj->getData());
+            $filters = $searchDj->getData();
+            $djList = $profiles->searchDjs($filters);
+
+            $analytics->trackSearch(
+                target: 'dj',
+                filters: $filters,
+                resultCount: count($djList),
+                userId: $this->getUser() instanceof User ? $this->getUser()->getId() : null,
+            );
         }
 
         return $this->render('dj/list.html.twig', [

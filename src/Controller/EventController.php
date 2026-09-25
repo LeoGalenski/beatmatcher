@@ -4,7 +4,7 @@ namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\Request;
 use Doctrine\ORM\EntityManagerInterface;
@@ -13,6 +13,7 @@ use App\Entity\User;
 use App\Form\EventType;
 use App\Form\SearchEventType;
 use App\Repository\EventRepository;
+use App\Service\AnalyticsTracker;
 
 // Contrôleur pour Events
 final class EventController extends AbstractController
@@ -20,7 +21,7 @@ final class EventController extends AbstractController
     // Page des events
     #[Route('/events', name: 'events', methods: ['GET'])]
 
-    public function index(EventRepository $events, Request $request): Response
+    public function index(EventRepository $events, Request $request, AnalyticsTracker $analytics): Response
     {
         $searchEvent = $this->createForm(SearchEventType::class);
         $searchEvent->handleRequest($request);
@@ -28,7 +29,15 @@ final class EventController extends AbstractController
         $eventList = $events->findPubliclyAvailable();
 
         if ($searchEvent->isSubmitted() && $searchEvent->isValid()) {
-            $eventList = $events->searchEvents($searchEvent->getData());
+            $filters = $searchEvent->getData();
+            $eventList = $events->searchEvents($filters);
+
+            $analytics->trackSearch(
+                target: 'event',
+                filters: $filters,
+                resultCount: count($eventList),
+                userId: $this->getUser() instanceof User ? $this->getUser()->getId() : null,
+            );
         }
 
         return $this->render('event/list.html.twig', [

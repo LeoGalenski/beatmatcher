@@ -85,3 +85,17 @@ Avec la cible `app_dev` :
 ```bash
 docker compose --env-file .env.docker exec app php bin/phpunit
 ```
+
+## Analytics
+
+Chaque recherche valide sur les listes d'évènements et de DJ ajoute un document
+dans MongoDB. La synthèse regroupe les recherches par cible et classe les lieux
+et genres les plus recherchés :
+
+```bash
+php bin/console app:analytics:summary --limit=10
+```
+
+La commande nécessite une connexion MongoDB active. Une panne MongoDB n'empêche
+pas les recherches SQL de fonctionner : l'échec d'écriture est journalisé par le
+tracker, car l'analytics reste secondaire par rapport au parcours métier.

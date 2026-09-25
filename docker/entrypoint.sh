@@ -17,6 +17,7 @@ if [ "${RUN_MIGRATIONS:-1}" = "1" ]; then
     done
 
     php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+    php bin/console doctrine:mongodb:schema:update --no-interaction
 fi
 
 exec docker-php-entrypoint "$@"

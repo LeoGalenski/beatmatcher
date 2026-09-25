@@ -21,7 +21,7 @@ RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
         unzip \
         $PHPIZE_DEPS \
     && docker-php-ext-install -j"$(nproc)" intl opcache pdo_mysql zip \
-    && pecl install mongodb-2.1.8 \
+    && pecl install mongodb-2.5.2 \
     && docker-php-ext-enable mongodb \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
