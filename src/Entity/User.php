@@ -6,7 +6,6 @@ namespace App\Entity;
 
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -55,13 +54,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(mappedBy: 'organizer', targetEntity: Event::class)]
     private Collection $organizedEvents;
 
-    #[ORM\OneToMany(mappedBy: 'authorUser', targetEntity: Review::class)]
-    private Collection $reviewsAuthored;
-
     public function __construct()
     {
         $this->organizedEvents = new ArrayCollection();
-        $this->reviewsAuthored = new ArrayCollection();
         $this->createdAt = new \DateTimeImmutable();
     }
 
@@ -212,36 +207,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             // set the owning side to null (unless already changed)
             if ($organizedEvent->getOrganizer() === $this) {
                 $organizedEvent->setOrganizer(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Review>
-     */
-    public function getReviewsAuthored(): Collection
-    {
-        return $this->reviewsAuthored;
-    }
-
-    public function addReviewsAuthored(Review $reviewsAuthored): static
-    {
-        if (!$this->reviewsAuthored->contains($reviewsAuthored)) {
-            $this->reviewsAuthored->add($reviewsAuthored);
-            $reviewsAuthored->setAuthorUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeReviewsAuthored(Review $reviewsAuthored): static
-    {
-        if ($this->reviewsAuthored->removeElement($reviewsAuthored)) {
-            // set the owning side to null (unless already changed)
-            if ($reviewsAuthored->getAuthorUser() === $this) {
-                $reviewsAuthored->setAuthorUser(null);
             }
         }
 

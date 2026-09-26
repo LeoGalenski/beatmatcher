@@ -8,7 +8,6 @@ use App\Entity\DjProfile;
 use App\Entity\Event;
 use App\Entity\EventRequest;
 use App\Entity\Genre;
-use App\Entity\Review;
 use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
@@ -34,7 +33,6 @@ final class AppFixtures extends Fixture implements DependentFixtureInterface
         $events = $this->createEvents($manager, $users, $djProfiles);
 
         $this->createEventRequests($manager, $events, $djProfiles);
-        $this->createReviews($manager, $events);
 
         $manager->flush();
     }
@@ -219,34 +217,6 @@ final class AppFixtures extends Fixture implements DependentFixtureInterface
             }
 
             $manager->persist($eventRequest);
-        }
-    }
-
-    /**
-     * @param Event[] $events
-     */
-    private function createReviews(ObjectManager $manager, array $events): void
-    {
-        $reviewTexts = [
-            'Excellent set, tres bonne lecture du public.',
-            'Prestation professionnelle et communication fluide.',
-            'Une selection musicale parfaitement adaptee a la soiree.',
-            'Ponctuel, autonome et tres apprecie des invites.',
-            'Belle energie et transitions impeccables.',
-        ];
-        $ratings = [5, 4, 5, 4, 5];
-
-        foreach ($reviewTexts as $index => $text) {
-            $event = $events[$index];
-
-            $review = (new Review())
-                ->setDjProfile($event->getDjProfile())
-                ->setAuthorUser($event->getOrganizer())
-                ->setEvent($event)
-                ->setRating($ratings[$index])
-                ->setReview($text);
-
-            $manager->persist($review);
         }
     }
 

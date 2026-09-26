@@ -48,9 +48,6 @@ class DjProfile
     #[ORM\OneToMany(mappedBy: 'djProfile', targetEntity: EventRequest::class)]
     private Collection $eventRequests;
 
-    #[ORM\OneToMany(mappedBy: 'djProfile', targetEntity: Review::class)]
-    private Collection $reviews;
-
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private ?string $soundcloud = null;
 
@@ -64,7 +61,6 @@ class DjProfile
     {
         $this->events = new ArrayCollection();
         $this->eventRequests = new ArrayCollection();
-        $this->reviews = new ArrayCollection();
         $this->genres = new ArrayCollection();
     }
 
@@ -240,37 +236,6 @@ class DjProfile
 
         return $this;
     }
-
-    /**
-     * @return Collection<int, Review>
-     */
-    public function getReviews(): Collection
-    {
-        return $this->reviews;
-    }
-
-    public function addReview(Review $review): static
-    {
-        if (!$this->reviews->contains($review)) {
-            $this->reviews->add($review);
-            $review->setDjProfile($this);
-        }
-
-        return $this;
-    }
-
-    public function removeReview(Review $review): static
-    {
-        if ($this->reviews->removeElement($review)) {
-            // set the owning side to null (unless already changed)
-            if ($review->getDjProfile() === $this) {
-                $review->setDjProfile(null);
-            }
-        }
-
-        return $this;
-    }
-
 
     /**
      * @return Collection<int, Genre>
