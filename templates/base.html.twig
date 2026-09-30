@@ -17,9 +17,11 @@
 		<header>
 			<nav class="site-nav {% block nav_class %}{% endblock %}">
 				<div class="nav-container">
-					<a id="logo" class="nav-logo" href="{{ path('home') }}">Beatmatcher</a>
 					<button class="nav-toggle" aria-expanded="false" aria-label="Ouvrir le menu">&#9776;</button>
 					<ul class="nav-items">
+						<li class="nav-logo">
+							<a id="logo" href="{{ path('home') }}">Beatmatcher</a>
+						</li>
 						<li>
 							<a href="{{ path('events') }}">Évènements</a>
 						</li>
