@@ -60,7 +60,7 @@
     cursor: pointer;
     transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
     color: #fefefe;
-    width: 250px;
+    width: min(250px, 100%);
 }
 
 .btn-primary {
@@ -136,6 +136,7 @@
 
     .home-cta {
         flex-direction: column;
+        width: min(100%, 320px);
     }
 
     .home-highlights {
@@ -143,8 +144,34 @@
     }
 
     .home-card {
-        flex-direction: row;
+        flex-direction: column;
         flex: 0 0 100%;
     }
-    
+}
+
+@media (max-width: 480px) {
+    .home-hero {
+        padding: 82px 0 54px;
+    }
+
+    .home-hero h1 {
+        font-size: clamp(1.9rem, 10vw, 2.3rem);
+    }
+
+    .home-lead {
+        font-size: 1rem;
+    }
+
+    .home-highlights {
+        margin-top: 32px;
+        gap: 14px;
+    }
+
+    .home-card {
+        padding: 18px;
+    }
+
+    .btn {
+        width: 100%;
+    }
 }

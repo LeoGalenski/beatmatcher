@@ -30,3 +30,35 @@
     display: inline-block;
     margin-left: 8px;
 }
+
+@media (max-width: 768px) {
+    .profile-details {
+        width: 100%;
+    }
+
+    .profile-details li {
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .profile-details .value {
+        text-align: right;
+    }
+
+    .account-actions {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .account-actions a,
+    .account-actions button,
+    .account-actions form {
+        width: 100%;
+        min-height: 44px;
+        margin: 0;
+        text-align: center;
+    }
+}

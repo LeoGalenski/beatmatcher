@@ -58,7 +58,29 @@
 
 @media (max-width: 768px) {
     .event-details {
-        width: 92%;
+        width: 100%;
         padding: 14px;
+    }
+
+    .event-info {
+        width: 100%;
+    }
+
+    .event-info li {
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .event-info .value {
+        text-align: right;
+    }
+
+    .event-info li:has(.event-genres),
+    .event-info li:has(.event-notes) {
+        display: block;
+    }
+
+    .event-notes {
+        margin-bottom: 24px;
     }
 }

@@ -33,7 +33,8 @@
 }
 
 @media (max-width: 768px) {
-    .account-section {
+    .split-section {
         flex: 1 1 100%;
+        margin-bottom: 24px;
     }
 }
