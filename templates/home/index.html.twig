@@ -21,20 +21,20 @@
 </section>
 
 <section class="home-highlights">
-  <div class="home-card">
+  <a class="home-card" href="{{ path('event_new') }}">
     <h2>Proposez votre prochain évènement</h2>
     <p>Publiez votre brief en quelques minutes et recevez des propositions adaptées à votre ambiance et votre budget.</p>
-    <a href="{{ path('event_new') }}" class="home-link">Créer un évènement</a>
-  </div>
-  <div class="home-card">
+    <span class="home-link">Créer un évènement</span>
+  </a>
+  <a class="home-card" href="{{ path('djs') }}">
     <h2>Trouvez le DJ qu'il vous faut</h2>
     <p>Parcourez les profils, écoutez les styles, contactez directement les DJs disponibles à vos dates.</p>
-    <a href="{{ path('djs') }}" class="home-link">Voir les DJs</a>
-  </div>
-  <div class="home-card">
+    <span class="home-link">Voir les DJs</span>
+  </a>
+  <a class="home-card" href="{{ path('dj_profile_edit') }}">
     <h2>Devenez le DJ de la soirée</h2>
     <p>Mettez en avant vos sets, vos scènes et vos prestations pour rejoindre la programmation des évènements proches.</p>
-    <a href="{{ path('dj_profile_edit') }}" class="home-link">Proposer mes services</a>
-  </div>
+    <span class="home-link">Proposer mes services</span>
+  </a>
 </section>
 {% endblock %}

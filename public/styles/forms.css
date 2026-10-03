@@ -27,12 +27,27 @@ form textarea,
 form select {
     width: 100%;
     padding: 12px 14px;
-    border: 1px solid var(--border);
+    border: 1px solid #7b8499;
     border-radius: 10px;
     font-size: 1rem;
     font-family: inherit;
     background: var(--surface);
     min-width: 0;
+}
+
+form input:focus-visible,
+form textarea:focus-visible,
+form select:focus-visible,
+form button:focus-visible,
+form a:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+}
+
+form input::placeholder,
+form textarea::placeholder {
+    color: var(--muted);
+    opacity: 1;
 }
 
 form textarea {
@@ -237,7 +252,7 @@ form input.choice-button-input {
 }
 
 .choice-button-input:focus-visible + .choice-button {
-    outline: 3px solid #cfd5e3;
+    outline: 3px solid var(--primary);
     outline-offset: 2px;
 }
 
@@ -282,7 +297,7 @@ form input.genre-option-input {
     align-items: center;
     min-height: 34px;
     padding: 6px 10px;
-    border: 1px solid color-mix(in srgb, var(--genre-color, #64748b) 38%, white);
+    border: 1px solid var(--genre-color, #64748b);
     border-radius: 8px;
     background: color-mix(in srgb, var(--genre-color, #64748b) 10%, white);
     color: color-mix(in srgb, var(--genre-color, #64748b) 72%, black);
@@ -306,7 +321,7 @@ form input.genre-option-input {
 }
 
 .genre-option-input:focus-visible + .genre-option {
-    outline: 3px solid color-mix(in srgb, var(--genre-color, #64748b) 35%, white);
+    outline: 3px solid var(--primary);
     outline-offset: 2px;
 }
 

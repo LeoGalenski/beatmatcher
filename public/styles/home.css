@@ -21,6 +21,7 @@
     font-weight: 700;
     font-size: 1rem;
     color: #ffd166;
+    text-shadow: 0 0 5px black;
     margin-bottom: 14px;
     display: inline-block;
     width: 100%;
@@ -29,12 +30,14 @@
 
 .home-hero h1 {
     font-size: clamp(2.2rem, 4vw, 3rem);
+    text-shadow: 0 0 5px black;
     line-height: 1.1;
     margin-bottom: 18px;
     max-width: 680px;
 }
 
 .home-lead {
+    text-shadow: 0 0 5px black;
     font-size: 1.1rem;
     max-width: 720px;
     color: #f6f7fb;
@@ -64,12 +67,13 @@
 }
 
 .btn-primary {
-    background: linear-gradient(90deg, #ff7a18, #ffb347);
+    background: linear-gradient(90deg, #a63d08, #b9530b);
+    color: #fff;
     box-shadow: 0 8px 20px rgba(255, 122, 24, 0.28);
 }
 
 .btn-secondary {
-    background: linear-gradient(90deg, #6d18ff, #af47ff);
+    background: linear-gradient(90deg, #6d18ff, #9333ea);
     border-color: rgba(255, 255, 255, 0.25);
 }
 
@@ -87,6 +91,9 @@
 }
 
 .home-card {
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
     background: #fff;
     border: 1px solid #e7e9f1;
     border-radius: 14px;
@@ -95,6 +102,18 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.home-card:hover,
+.home-card:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.12);
+}
+
+.home-card:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
 }
 
 .home-card h2 {
@@ -125,8 +144,23 @@
     transition: transform 0.12s ease;
 }
 
-.home-link:hover::after {
+.home-card:hover .home-link::after,
+.home-card:focus-visible .home-link::after {
     transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-card,
+    .home-link::after {
+        transition: none;
+    }
+
+    .home-card:hover,
+    .home-card:focus-visible,
+    .home-card:hover .home-link::after,
+    .home-card:focus-visible .home-link::after {
+        transform: none;
+    }
 }
 
 @media (max-width: 768px) {
