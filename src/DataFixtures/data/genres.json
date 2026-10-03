@@ -2,7 +2,7 @@
   {
     "name": "Electro",
     "slug": "electro",
-    "color": "#0891b2",
+    "color": "#0e7490",
     "genres": [
       {"name": "House", "slug": "house"},
       {"name": "Deep House", "slug": "deep-house"},
@@ -46,7 +46,7 @@
   {
     "name": "Pop / Hits",
     "slug": "pop-hits",
-    "color": "#eab308",
+    "color": "#8a6800",
     "genres": [
       {"name": "Pop", "slug": "pop"},
       {"name": "Dance Pop", "slug": "dance-pop"},
@@ -73,7 +73,7 @@
   {
     "name": "Latin",
     "slug": "latin",
-    "color": "#f97316",
+    "color": "#b84c0a",
     "genres": [
       {"name": "Reggaeton", "slug": "reggaeton"},
       {"name": "Salsa", "slug": "salsa"},
@@ -87,7 +87,7 @@
   {
     "name": "Variete",
     "slug": "variete",
-    "color": "#15ac21",
+    "color": "#16802b",
     "genres": [
       {"name": "Variete Francaise", "slug": "variete-francaise"},
       {"name": "Chanson Francaise", "slug": "chanson-francaise"},
