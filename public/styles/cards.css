@@ -68,6 +68,7 @@
 }
 
 .dj-location {
+    text-align: center;
     font-size: 0.95em;
     color: var(--muted);
 }
