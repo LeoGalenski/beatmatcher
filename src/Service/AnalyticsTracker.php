@@ -31,6 +31,25 @@ final class AnalyticsTracker
             ],
         );
 
+        $this->record($event);
+    }
+
+    public function trackStatistics(int $userCount, int $djCount, int $availableEventCount, int $pendingRequestCount): void
+    {
+        $this->record(new AnalyticsEvent(
+            name: 'stats.view',
+            userId: null,
+            data: [
+                'userCount' => $userCount,
+                'djCount' => $djCount,
+                'availableEventCount' => $availableEventCount,
+                'pendingRequestCount' => $pendingRequestCount,
+            ],
+        ));
+    }
+
+    private function record(AnalyticsEvent $event): void
+    {
         try {
             $this->documentManager->persist($event);
             $this->documentManager->flush();

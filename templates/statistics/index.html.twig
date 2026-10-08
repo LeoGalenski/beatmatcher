@@ -1,0 +1,77 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Statistiques · Beatmatcher{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/statistics.css') }}">
+{% endblock %}
+
+{% block body %}
+    <div class="container statistics-page">
+        <h1>Beatmatcher en chiffres</h1>
+        <p>Les compteurs sont actualisés à chaque consultation de cette page.</p>
+
+        <dl class="statistics-grid">
+            <div class="statistics-card">
+                <dt>Utilisateurs enregistrés</dt>
+                <dd id="stats-users">{{ userCount }}</dd>
+            </div>
+            <div class="statistics-card">
+                <dt>Profils DJ</dt>
+                <dd id="stats-djs">{{ djCount }}</dd>
+            </div>
+            <div class="statistics-card">
+                <dt>Événements disponibles</dt>
+                <dd id="stats-events">{{ availableEventCount }}</dd>
+            </div>
+            <div class="statistics-card">
+                <dt>Demandes en attente de confirmation</dt>
+                <dd id="stats-pending-requests">{{ pendingRequestCount }}</dd>
+            </div>
+            <div class="statistics-card">
+                <dt>Recherches enregistrées</dt>
+                <dd id="stats-searches"{% if searchCount is null %} class="statistics-unavailable"{% endif %}>{{ searchCount is null ? 'Indisponible' : searchCount }}</dd>
+            </div>
+        </dl>
+
+        <p>Les profils DJ font partie des utilisateurs enregistrés. Les événements comptés sont à venir, visibles et encore disponibles à la réservation.</p>
+        <p>Les demandes en attente incluent toutes les candidatures et invitations non acceptées ni refusées, même si l’événement est passé ou masqué. Une candidature et une invitation pour le même DJ et le même événement comptent comme deux demandes.</p>
+
+        <section class="statistics-genres" aria-labelledby="top-genres-title">
+            <h2 id="top-genres-title">Les 10 genres les plus recherchés</h2>
+            {% if searchCount is null %}
+                <p>Les statistiques de recherche sont temporairement indisponibles.</p>
+            {% else %}
+                <p>Recherches d’événements et de DJ réunies, sur tout l’historique enregistré. Une recherche peut contenir plusieurs genres ; chaque genre sélectionné est compté.</p>
+                {% if topGenres is empty %}
+                    <p>Aucune recherche par genre enregistrée pour le moment.</p>
+                {% else %}
+                    <ol class="statistics-ranking">
+                        {% for genre in topGenres %}
+                            <li><span>{{ genreNames[genre.value] ?? genre.value }}</span> <strong>{{ genre.count }} recherche{{ genre.count > 1 ? 's' : '' }}</strong></li>
+                        {% endfor %}
+                    </ol>
+                {% endif %}
+            {% endif %}
+        </section>
+        <section class="statistics-types" aria-labelledby="top-types-title">
+            <h2 id="top-types-title">Les types d’événements les plus recherchés</h2>
+            {% if searchCount is null %}
+                <p>Les statistiques de recherche sont temporairement indisponibles.</p>
+            {% else %}
+                <p>Sur tout l’historique des recherches d’événements. Chaque type sélectionné est compté, même si la recherche n’a retourné aucun résultat.</p>
+                {% if topTypes is empty %}
+                    <p>Aucune recherche par type d’événement enregistrée pour le moment.</p>
+                {% else %}
+                    {% set typeLabels = {'Club-bar': 'Club / bar', 'Open-deck': 'Open deck'} %}
+                    <ol class="statistics-ranking">
+                        {% for type in topTypes %}
+                            <li><span>{{ typeLabels[type.value] ?? type.value }}</span> <strong>{{ type.count }} recherche{{ type.count > 1 ? 's' : '' }}</strong></li>
+                        {% endfor %}
+                    </ol>
+                {% endif %}
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

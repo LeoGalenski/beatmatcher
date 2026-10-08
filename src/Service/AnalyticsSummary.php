@@ -17,7 +17,8 @@ final class AnalyticsSummary
      * @return array{
      *     searchesByTarget: list<array{value: string, count: int}>,
      *     topLocations: list<array{value: string, count: int}>,
-     *     topGenres: list<array{value: string, count: int}>
+     *     topGenres: list<array{value: string, count: int}>,
+     *     topTypes: list<array{value: string, count: int}>
      * }
      */
     public function getSearchSummary(int $limit = 10): array
@@ -31,15 +32,31 @@ final class AnalyticsSummary
                 ['$sort' => ['count' => -1, '_id' => 1]],
             ]),
             'topLocations' => $this->aggregate([
-                ['$match' => ['data.filters.location' => ['$exists' => true, '$nin' => ['', null]]]],
+                ['$match' => [
+                    'name' => ['$in' => ['event.search', 'dj.search']],
+                    'data.filters.location' => ['$exists' => true, '$nin' => ['', null]],
+                ]],
                 ['$group' => ['_id' => ['$toLower' => '$data.filters.location'], 'count' => ['$sum' => 1]]],
                 ['$sort' => ['count' => -1, '_id' => 1]],
                 ['$limit' => $limit],
             ]),
             'topGenres' => $this->aggregate([
-                ['$match' => ['data.filters.genres.0' => ['$exists' => true]]],
+                ['$match' => [
+                    'name' => ['$in' => ['event.search', 'dj.search']],
+                    'data.filters.genres.0' => ['$exists' => true],
+                ]],
                 ['$unwind' => '$data.filters.genres'],
                 ['$group' => ['_id' => '$data.filters.genres', 'count' => ['$sum' => 1]]],
+                ['$sort' => ['count' => -1, '_id' => 1]],
+                ['$limit' => $limit],
+            ]),
+            'topTypes' => $this->aggregate([
+                ['$match' => [
+                    'name' => 'event.search',
+                    'data.filters.types.0' => ['$exists' => true],
+                ]],
+                ['$unwind' => '$data.filters.types'],
+                ['$group' => ['_id' => '$data.filters.types', 'count' => ['$sum' => 1]]],
                 ['$sort' => ['count' => -1, '_id' => 1]],
                 ['$limit' => $limit],
             ]),

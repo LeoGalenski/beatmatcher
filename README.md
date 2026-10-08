@@ -99,3 +99,35 @@ php bin/console app:analytics:summary --limit=10
 La commande nécessite une connexion MongoDB active. Une panne MongoDB n'empêche
 pas les recherches SQL de fonctionner : l'échec d'écriture est journalisé par le
 tracker, car l'analytics reste secondaire par rapport au parcours métier.
+
+La page publique `/stats` affiche les nombres actuels d'utilisateurs, de profils
+DJ et d'événements disponibles à la réservation. Un profil DJ appartient à un
+utilisateur déjà compté. Les événements suivent les mêmes critères que la liste
+publique : statut `available`, aucun DJ attribué et date de début non passée.
+
+À chaque consultation, `StatisticsController` lit les compteurs dans MariaDB,
+puis `AnalyticsTracker` enregistre un document `stats.view` daté dans MongoDB,
+avec `userCount`, `djCount`, `availableEventCount` et `pendingRequestCount`. Ce relevé ne contient pas
+l'identité du visiteur. Si MongoDB est indisponible, les compteurs restent
+affichés et l'échec d'enregistrement est journalisé. Ces relevés représentent
+les consultations de la page, pas un suivi périodique automatique.
+
+La page affiche aussi le total des recherches `event.search` et `dj.search`
+enregistrées dans MongoDB, ainsi que les dix genres les plus recherchés sur
+tout l'historique conservé. Chaque genre sélectionné dans une recherche compte
+une fois : la somme des occurrences de genres peut donc dépasser le nombre de
+recherches. Une recherche répétée est comptée à nouveau. Les consultations de
+`/stats` ne sont pas comptées comme des recherches. Sans connexion MongoDB,
+ces statistiques sont indiquées comme indisponibles, et non comme nulles.
+
+Le classement des types d'événements (Mariage, Festival, etc.) utilise le filtre
+`types` déjà enregistré dans les recherches `event.search`. Chaque type
+sélectionné est compté, y compris pour une recherche sans résultat. Ce classement
+est également disponible dans `app:analytics:summary`.
+
+Le compteur « Demandes en attente de confirmation » compte toutes les lignes
+`event_requests` au statut `pending`, sans filtre sur la date ou la visibilité
+de l'événement. Une candidature et une invitation pour le même couple
+DJ/événement comptent donc deux fois. Ce nombre est lu dans MariaDB et conservé
+dans chaque nouveau relevé MongoDB (`pendingRequestCount`) ; les anciens relevés
+ne possèdent pas ce champ.

@@ -34,6 +34,15 @@ final class EventRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function countPubliclyAvailable(): int
+    {
+        $qb = $this->createQueryBuilder('e')->select('COUNT(e.id)');
+
+        return (int) $this->addPublicAvailabilityCriteria($qb)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
     /**
      * @return Event[]
      */

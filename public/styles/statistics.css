@@ -1,0 +1,47 @@
+.statistics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: var(--grid-gap);
+    margin: 2rem 0;
+}
+
+.statistics-card {
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    text-align: center;
+}
+
+.statistics-card dt {
+    font-weight: 600;
+}
+
+.statistics-card dd {
+    margin: 0.75rem 0 0;
+    font-size: 2.5rem;
+    font-weight: 700;
+}
+
+.statistics-card dd.statistics-unavailable {
+    font-size: 1.25rem;
+}
+
+.statistics-genres,
+.statistics-types {
+    margin-top: 2rem;
+}
+
+.statistics-ranking {
+    padding-left: 1.5rem;
+}
+
+.statistics-ranking li {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.statistics-ranking strong {
+    display: inline-block;
+    margin-left: 1rem;
+}

@@ -24,14 +24,10 @@ final class GenreFixtures extends Fixture
         $json = file_get_contents($file);
 
         if ($json === false) {
-            throw new \RuntimeException(sprintf('Unable to read fixture data from "%s".', $file));
+            throw new \RuntimeException(sprintf('Fichier "%s" inexistant', $file));
         }
 
         $familiesData = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
-
-        if (!is_array($familiesData)) {
-            throw new \UnexpectedValueException('The genre fixture data must contain a JSON array.');
-        }
 
         foreach ($familiesData as $familyData) {
             $family = (new GenreFamily())

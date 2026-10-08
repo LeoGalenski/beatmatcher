@@ -25,16 +25,34 @@ final class AnalyticsSummaryTest extends TestCase
         $genreCursor = $this->cursor([
             ['_id' => 'techno', 'count' => 6],
         ]);
+        $typeCursor = $this->cursor([
+            ['_id' => 'Festival', 'count' => 3],
+            ['_id' => 'Mariage', 'count' => 1],
+        ]);
 
         $collection = $this->createMock(Collection::class);
         $collection
-            ->expects(self::exactly(3))
+            ->expects(self::exactly(4))
             ->method('aggregate')
-            ->willReturnOnConsecutiveCalls($targetCursor, $locationCursor, $genreCursor);
+            ->with(self::callback(static function (array $pipeline): bool {
+                // Les relevés stats.view doivent être exclus de toutes les agrégations.
+                if (isset($pipeline[0]['$match']['data.filters.types.0'])) {
+                    self::assertSame('event.search', $pipeline[0]['$match']['name']);
+                    self::assertSame(['$unwind' => '$data.filters.types'], $pipeline[1]);
+                    self::assertSame(['$group' => ['_id' => '$data.filters.types', 'count' => ['$sum' => 1]]], $pipeline[2]);
+                    self::assertSame(['$sort' => ['count' => -1, '_id' => 1]], $pipeline[3]);
+                    self::assertSame(['$limit' => 5], $pipeline[4]);
+                } else {
+                    self::assertSame(['$in' => ['event.search', 'dj.search']], $pipeline[0]['$match']['name']);
+                }
+
+                return true;
+            }))
+            ->willReturnOnConsecutiveCalls($targetCursor, $locationCursor, $genreCursor, $typeCursor);
 
         $documentManager = $this->createMock(DocumentManager::class);
         $documentManager
-            ->expects(self::exactly(3))
+            ->expects(self::exactly(4))
             ->method('getDocumentCollection')
             ->with(AnalyticsEvent::class)
             ->willReturn($collection);
@@ -51,6 +69,10 @@ final class AnalyticsSummaryTest extends TestCase
             ],
             'topGenres' => [
                 ['value' => 'techno', 'count' => 6],
+            ],
+            'topTypes' => [
+                ['value' => 'Festival', 'count' => 3],
+                ['value' => 'Mariage', 'count' => 1],
             ],
         ], $summary);
     }

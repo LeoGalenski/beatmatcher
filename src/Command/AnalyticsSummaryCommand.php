@@ -30,7 +30,7 @@ final class AnalyticsSummaryCommand extends Command
             'limit',
             null,
             InputOption::VALUE_REQUIRED,
-            'Nombre maximal de lieux et genres affichés.',
+            'Nombre maximal de lieux, genres et types affichés.',
             '10',
         );
     }
@@ -60,6 +60,7 @@ final class AnalyticsSummaryCommand extends Command
         $this->renderTable($io, 'Recherches par cible', $summary['searchesByTarget']);
         $this->renderTable($io, 'Lieux les plus recherchés', $summary['topLocations']);
         $this->renderTable($io, 'Genres les plus recherchés', $summary['topGenres']);
+        $this->renderTable($io, 'Types d’événements les plus recherchés', $summary['topTypes']);
 
         return Command::SUCCESS;
     }
