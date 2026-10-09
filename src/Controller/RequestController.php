@@ -24,7 +24,13 @@ final class RequestController extends AbstractController
     #[Route('/djs/{id<\\d+>}/propose', name: 'proposal_create', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
 
-    public function propose(DjProfile $djProfile, Request $request, EventRepository $events, EntityManagerInterface $em): Response
+    public function propose(
+        DjProfile $djProfile,
+        Request $request,
+        EventRepository $events,
+        EntityManagerInterface $em,
+        EventRequestRepository $eventRequests
+    ): Response
     {
         /** @var User $user */
         $user = $this->getUser();
@@ -44,6 +50,20 @@ final class RequestController extends AbstractController
                     throw $this->createAccessDeniedException();
                 }
 
+                $existingRequest = $eventRequests->findBlockingRequest(
+                    $event,
+                    $djProfile,
+                    EventRequest::TYPE_PROPOSAL
+                );
+
+                if ($existingRequest !== null) {
+                    $this->addFlash('info', 'Une demande existe déjà avec ce DJ pour cet événement.');
+
+                    return $this->redirectToRoute('request_details', [
+                        'id' => $existingRequest->getId(),
+                    ]);
+                }
+
                 $proposal->setEvent($event);
                 $proposal->setDjProfile($djProfile);
                 $proposal->setType(EventRequest::TYPE_PROPOSAL);
@@ -54,13 +74,33 @@ final class RequestController extends AbstractController
 
                 $this->addFlash('success', 'Invitation envoyée.');
 
-                return $this->redirectToRoute('event_details', ['id' => $event->getId()]);
+                return $this->redirectToRoute('request_details', ['id' => $proposal->getId()]);
+            }
+        }
+
+        $availableEvents = $events->findAvailableByOrganizer($user);
+        $requestsByEvent = [];
+        $hasSelectableEvent = false;
+
+        foreach ($availableEvents as $event) {
+            $existingRequest = $eventRequests->findBlockingRequest(
+                $event,
+                $djProfile,
+                EventRequest::TYPE_PROPOSAL
+            );
+
+            $requestsByEvent[$event->getId()] = $existingRequest;
+
+            if ($existingRequest === null) {
+                $hasSelectableEvent = true;
             }
         }
 
         return $this->render('request/invite_form.html.twig', [
             'djId' => $djProfile->getId(),
-            'events' => $events->findAvailableByOrganizer($user),
+            'events' => $availableEvents,
+            'requestsByEvent' => $requestsByEvent,
+            'hasSelectableEvent' => $hasSelectableEvent,
             'form' => $form->createView(),
         ]);
     }
@@ -69,7 +109,12 @@ final class RequestController extends AbstractController
     #[Route('/events/{id<\\d+>}/apply', name: 'request_apply', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
 
-    public function apply(Event $event, Request $request, EntityManagerInterface $em): Response
+    public function apply(
+        Event $event,
+        Request $request,
+        EntityManagerInterface $em,
+        EventRequestRepository $eventRequests
+    ): Response
     {
         /** @var User $user */
         $user = $this->getUser();
@@ -81,6 +126,20 @@ final class RequestController extends AbstractController
 
         if (!$event->isPubliclyAvailable()) {
             throw $this->createNotFoundException();
+        }
+
+        $existingRequest = $eventRequests->findBlockingRequest(
+            $event,
+            $djProfile,
+            EventRequest::TYPE_APPLICATION
+        );
+
+        if ($existingRequest !== null) {
+            $this->addFlash('info', 'Une demande existe déjà pour cet événement.');
+
+            return $this->redirectToRoute('request_details', [
+                'id' => $existingRequest->getId(),
+            ]);
         }
 
         $application = new EventRequest();
@@ -98,7 +157,7 @@ final class RequestController extends AbstractController
 
             $this->addFlash('success', 'Demande envoyée.');
 
-            return $this->redirectToRoute('event_details', ['id' => $event->getId()]);
+            return $this->redirectToRoute('request_details', ['id' => $application->getId()]);
         }
 
         return $this->render('request/application_form.html.twig', [
@@ -123,6 +182,24 @@ final class RequestController extends AbstractController
             
     }
 
+
+    // Annuler sa propre demande en attente, sans supprimer son historique.
+    #[Route('/requests/{id<\\d+>}/cancel', name: 'request_cancel', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function cancel(EventRequest $eventRequest, Request $request, EntityManagerInterface $em): Response
+    {
+        $this->denyAccessUnlessGranted(EventRequestVoter::CANCEL, $eventRequest);
+
+        if (!$this->isCsrfTokenValid('cancel_request_' . $eventRequest->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        $eventRequest->setStatus(EventRequest::STATUS_CANCELLED);
+        $em->flush();
+        $this->addFlash('success', 'Demande annulée.');
+
+        return $this->redirectToRoute('request_details', ['id' => $eventRequest->getId()]);
+    }
 
     // Accept an invite/application
     #[Route('/requests/{id<\\d+>}/accept', name: 'request_accept', methods: ['POST'])]

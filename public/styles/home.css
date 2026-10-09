@@ -46,8 +46,10 @@
 
 .home-cta {
     display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    width: min(100%, 512px);
     gap: 12px;
-    flex-wrap: wrap;
     justify-content: center;
 }
 
@@ -170,6 +172,7 @@
 
     .home-cta {
         flex-direction: column;
+        align-items: center;
         width: min(100%, 320px);
     }
 

@@ -26,6 +26,25 @@
 
 			{% endif %}
 
+			{% set statusLabels = {
+				'pending': 'En attente de réponse',
+				'accepted': 'Acceptée',
+				'refused': 'Refusée',
+				'cancelled': 'Annulée'
+			} %}
+			<p><strong>Statut :</strong> {{ statusLabels[request.status] ?? 'Non renseigné' }}</p>
+
+			{% if request.status == 'pending' and not event.publiclyAvailable %}
+				<p>Cet événement n’est plus disponible : cette demande ne peut plus être acceptée.</p>
+			{% endif %}
+
+			{% if is_granted('EVENT_REQUEST_CANCEL', request) %}
+				<form method="post" action="{{ path('request_cancel', { id: request.id }) }}" class="request-actions request-cancel-actions">
+					<input type="hidden" name="_token" value="{{ csrf_token('cancel_request_' ~ request.id) }}">
+					<button type="submit" class="request-cancel button-outline-green">Annuler ma demande</button>
+				</form>
+			{% endif %}
+
 			{% if is_granted('EVENT_REQUEST_RESPOND', request) %}
 				<form method="post" class="request-actions">
 					<input type="hidden" name="_token" value="{{ csrf_token('respond_request_' ~ request.id) }}">

@@ -381,3 +381,105 @@ form input.genre-option-input {
         gap: 6px;
     }
 }
+
+form.invitation-form {
+    width: 100%;
+    max-width: 900px;
+}
+
+.event-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 20px;
+}
+
+.event-choice-grid:has(> :only-child) {
+    grid-template-columns: minmax(0, 420px);
+    justify-content: center;
+}
+
+.event-choice {
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    justify-content: flex-start;
+}
+
+.event-choice:hover {
+    transform: none;
+}
+
+.event-choice .select-card {
+    display: flex;
+    flex: 1;
+    margin: 0;
+    font-weight: 400;
+}
+
+.event-choice .select-body {
+    gap: 12px;
+    min-height: 220px;
+    border-radius: 0;
+}
+
+.event-choice .genre-list {
+    margin: auto 0 0;
+}
+
+.event-choice:has(input:checked) {
+    background: #d7e8ff;
+    border-color: var(--primary);
+    box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.event-choice .select-card input[type="radio"]:checked + .select-body {
+    background: transparent;
+}
+
+.event-choice:has(input:focus-visible) {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+}
+
+.event-choice.is-disabled {
+    background-color: #e5e7eb;
+    color: #374151;
+}
+
+.event-choice.is-disabled .select-card {
+    cursor: not-allowed;
+}
+
+.event-choice-status {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+}
+
+.event-choice-status a {
+    display: block;
+    margin-top: 4px;
+    text-decoration: underline;
+}
+
+button[type="submit"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+form button.button-outline-green {
+    min-height: 44px;
+    padding: 10px;
+    border: 1px solid rgb(0, 121, 65);
+    border-radius: 5px;
+    background: #fff;
+    color: rgb(0, 121, 65);
+    font: inherit;
+    text-align: center;
+}
+
+form button.button-outline-green:hover {
+    background: #fff;
+    transform: none;
+    box-shadow: inset 0 0 0 1px rgb(0, 121, 65);
+}

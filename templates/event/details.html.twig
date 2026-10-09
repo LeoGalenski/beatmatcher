@@ -35,17 +35,29 @@
     </ul>
 
     {% if app.user and app.user.id == event.organizer.id and not event.over and not event.booked %}
-      <div class="account-actions">
-        <a href="{{ path('event_edit', { id: event.id }) }}">Éditer cet évènement</a>
+      <div class="account-actions event-management-actions">
+        <a href="{{ path('event_edit', { id: event.id }) }}">Éditer cet événement</a>
         <form method="post" action="{{ path('event_toggle_visibility', { id: event.id }) }}">
           <input type="hidden" name="_token" value="{{ csrf_token('visibility_event_' ~ event.id) }}">
-          <button type="submit">{{ event.hidden ? 'Publier cet évènement' : 'Masquer cet évènement' }}</button>
+          <button type="submit" class="button-outline-green">{{ event.hidden ? 'Publier cet événement' : 'Masquer cet événement' }}</button>
         </form>
       </div>
     {% endif %}
 
-    {% if event.publiclyAvailable and app.user and app.user.id != event.organizer.id and app.user.djProfile %}
-      <div class="account-actions"><a href="{{ path('request_apply', { id: event.id }) }}">Se proposer en tant que DJ</a></div>
+    {% if app.user and app.user.id != event.organizer.id and app.user.djProfile %}
+      {% if existingRequest %}
+        <div class="account-actions">
+          {% if existingRequest.type == 'application' %}
+            <p>Vous avez déjà candidaté à cet événement.</p>
+            <a href="{{ path('request_details', { id: existingRequest.id }) }}">Voir la candidature</a>
+          {% else %}
+            <p>Vous avez une invitation en attente pour cet événement.</p>
+            <a href="{{ path('request_details', { id: existingRequest.id }) }}">Voir l’invitation</a>
+          {% endif %}
+        </div>
+      {% elseif event.publiclyAvailable %}
+        <div class="account-actions"><a href="{{ path('request_apply', { id: event.id }) }}">Se proposer en tant que DJ</a></div>
+      {% endif %}
     {% endif %}
   </section>
   </div>

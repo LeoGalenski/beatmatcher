@@ -24,7 +24,7 @@
         <a href="{{ path('event_edit', { id: event.id }) }}">Modifier</a>
         <form method="post" action="{{ path('event_toggle_visibility', { id: event.id }) }}">
           <input type="hidden" name="_token" value="{{ csrf_token('visibility_event_' ~ event.id) }}">
-          <button type="submit">{{ event.hidden ? 'Publier' : 'Masquer' }}</button>
+          <button type="submit" class="button-outline-green">{{ event.hidden ? 'Publier' : 'Masquer' }}</button>
         </form>
       </div>
     {% endif %}

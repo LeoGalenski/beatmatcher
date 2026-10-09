@@ -9,10 +9,12 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\Request;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Event;
+use App\Entity\EventRequest;
 use App\Entity\User;
 use App\Form\EventType;
 use App\Form\SearchEventType;
 use App\Repository\EventRepository;
+use App\Repository\EventRequestRepository;
 use App\Service\AnalyticsTracker;
 
 // Contrôleur pour Events
@@ -51,14 +53,26 @@ final class EventController extends AbstractController
     // Détails d'un Event
     #[Route('/events/{id<\\d+>}', name: 'event_details', methods: ['GET'])]
 
-    public function show(Event $event): Response
+    public function show(Event $event, EventRequestRepository $eventRequests): Response
     {
         if (!$event->isPubliclyAvailable() && !$this->canViewPrivateEvent($event)) {
             throw $this->createNotFoundException();
         }
 
+        $existingRequest = null;
+        $user = $this->getUser();
+
+        if ($user instanceof User && $user->getDjProfile() !== null) {
+            $existingRequest = $eventRequests->findBlockingRequest(
+                $event,
+                $user->getDjProfile(),
+                EventRequest::TYPE_APPLICATION
+            );
+        }
+
         return $this->render('event/details.html.twig', [
             'event' => $event,
+            'existingRequest' => $existingRequest,
         ]);
     }
 

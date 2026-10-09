@@ -40,4 +40,11 @@
   {% if request.createdAt %}
     <p><small>{{ request.createdAt|date('d/m/Y') }}</small></p>
   {% endif %}
+  {% set statusLabels = {
+    'pending': 'En attente de réponse',
+    'accepted': 'Acceptée',
+    'refused': 'Refusée',
+    'cancelled': 'Annulée'
+  } %}
+  <p><strong>Statut :</strong> {{ statusLabels[request.status] ?? 'Non renseigné' }}</p>
 </a>

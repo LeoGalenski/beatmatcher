@@ -21,6 +21,28 @@ final class EventRequestRepository extends ServiceEntityRepository
         parent::__construct($registry, EventRequest::class);
     }
 
+    public function findBlockingRequest(Event $event, DjProfile $djProfile, string $type): ?EventRequest
+    {
+        // Une demande en attente bloque les deux sens et doit être traitée en priorité.
+        $pendingRequest = $this->findOneBy([
+            'event' => $event,
+            'djProfile' => $djProfile,
+            'status' => EventRequest::STATUS_PENDING,
+        ], ['id' => 'DESC']);
+
+        if ($pendingRequest !== null) {
+            return $pendingRequest;
+        }
+
+        // Une démarche déjà faite bloque le même sens, sauf si elle a été annulée.
+        return $this->findOneBy([
+            'event' => $event,
+            'djProfile' => $djProfile,
+            'type' => $type,
+            'status' => [EventRequest::STATUS_PENDING, EventRequest::STATUS_ACCEPTED, EventRequest::STATUS_REFUSED],
+        ], ['id' => 'DESC']);
+    }
+
     // Propositions (en attente) reçues par un DJ
     /**
      * @return EventRequest[]

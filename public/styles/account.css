@@ -31,6 +31,29 @@
     margin-left: 8px;
 }
 
+.account-actions.event-management-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 320px;
+}
+
+.event-management-actions form {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+}
+
+.event-management-actions a,
+.event-management-actions button {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    text-align: center;
+}
+
 @media (max-width: 768px) {
     .profile-details {
         width: 100%;

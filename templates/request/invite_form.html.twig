@@ -11,38 +11,50 @@
         <a href="{{ path('event_new') }}">Créer un évènement</a>
       </div>
     {% else %}
-      {{ form_start(form, { action: path('proposal_create', { id: djId }) }) }}
+      {{ form_start(form, { action: path('proposal_create', { id: djId }), attr: { class: 'invitation-form' } }) }}
       <p>Sélectionnez un évènement :</p>
-        <div class="card-grid">
+        <div class="event-choice-grid">
           {% for event in events %}
-            <label class="card event-card select-card">
-              <input type="radio" name="event_id" value="{{ event.id }}" required>
-              <div class="select-body">
-                <div class="event-title">{{ event.title ?? 'Sans titre' }}</div>
-                {% if event.startsAt %}
-                  <div class="event-meta event-date">{{ event.startsAt|date('d/m/Y H:i') }}</div>
-                {% endif %}
-                {% if event.location %}
-                  <div class="event-meta event-location">{{ event.location }}</div>
-                {% endif %}
-                <div class="genre-list">
-                  {% if event.genres is not empty %}
-                    {% for genre in event.genres %}
-                      <span class="genre-tag" style="--genre-color: {{ genre.color ?? genre.family.color ?? '#64748b' }};">{{ genre.name }}</span>
-                    {% endfor %}
-                  {% else %}
-                    <span>Genres non renseignés</span>
+            {% set existingRequest = requestsByEvent[event.id] ?? null %}
+            <div class="card event-choice{{ existingRequest ? ' is-disabled' : '' }}">
+              <label class="select-card">
+                <input type="radio" name="event_id" value="{{ event.id }}" required{% if existingRequest %} disabled{% endif %}>
+                <div class="select-body">
+                  <div class="event-title">{{ event.title ?? 'Sans titre' }}</div>
+                  {% if event.startsAt %}
+                    <div class="event-meta event-date">{{ event.startsAt|date('d/m/Y H:i') }}</div>
                   {% endif %}
+                  {% if event.location %}
+                    <div class="event-meta event-location">{{ event.location }}</div>
+                  {% endif %}
+                  <div class="genre-list">
+                    {% if event.genres is not empty %}
+                      {% for genre in event.genres %}
+                        <span class="genre-tag" style="--genre-color: {{ genre.color ?? genre.family.color ?? '#64748b' }};">{{ genre.name }}</span>
+                      {% endfor %}
+                    {% else %}
+                      <span>Genres non renseignés</span>
+                    {% endif %}
+                  </div>
                 </div>
-              </div>
-            </label>
+              </label>
+              {% if existingRequest %}
+                <p class="event-choice-status">
+                  {{ existingRequest.type == 'proposal' ? 'Invitation déjà envoyée.' : 'Ce DJ a une candidature en attente.' }}
+                  <a href="{{ path('request_details', { id: existingRequest.id }) }}">Voir la demande</a>
+                </p>
+              {% endif %}
+            </div>
           {% endfor %}
         </div>
 
       {{ form_errors(form) }}
       {{ form_row(form.message) }}
 
-      <button type="submit">Envoyer l'invitation</button>
+      {% if not hasSelectableEvent %}
+        <p>Aucun de ces événements ne peut faire l’objet d’une nouvelle invitation pour ce DJ.</p>
+      {% endif %}
+      <button type="submit"{% if not hasSelectableEvent %} disabled{% endif %}>Envoyer l'invitation</button>
       {{ form_end(form) }}
     {% endif %}
   </div>
