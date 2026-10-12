@@ -13,7 +13,6 @@ use Doctrine\Common\Collections\ArrayCollection;
 class Event
 {
     public const STATUS_AVAILABLE = 'available';
-    public const STATUS_HIDDEN = 'hidden';
     public const STATUS_BOOKED = 'booked';
 
     #[ORM\Id]
@@ -153,31 +152,12 @@ class Event
         return $this;
     }
 
-    public function publish(): static
-    {
-        $this->status = self::STATUS_AVAILABLE;
-
-        return $this;
-    }
-
-    public function hide(): static
-    {
-        $this->status = self::STATUS_HIDDEN;
-
-        return $this;
-    }
-
     public function book(DjProfile $djProfile): static
     {
         $this->djProfile = $djProfile;
         $this->status = self::STATUS_BOOKED;
 
         return $this;
-    }
-
-    public function isHidden(): bool
-    {
-        return $this->status === self::STATUS_HIDDEN;
     }
 
     public function isBooked(): bool

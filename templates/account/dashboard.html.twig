@@ -5,42 +5,62 @@
 {% block body %}
 
   <div class="container account-page dashboard-page">
-    <div class="dashboard-heading">
-      <h1>Mon espace</h1>
-      <a href="{{ path('dj_dashboard') }}">Accéder à l'espace DJ →</a>
+    <h1>Mon espace</h1>
+    <p class="dashboard-space-link">
+      <a class="account-link-button" href="{{ path('dj_dashboard') }}">Accéder à l'espace DJ</a>
+    </p>
+    <div class="account-actions">
+      <a href="{{ path('account') }}">Mes informations personnelles</a>
     </div>
-    <p><a href="{{ path('account') }}">Mes informations personnelles</a></p>
 
     <section class="dashboard-section" aria-labelledby="my-events-title">
       <h2 id="my-events-title">Mes événements</h2>
-      <p>Vos prochains événements, publiés, masqués ou réservés.</p>
       <div class="card-grid">
-        {% for event in events %}
-          {% include 'event/card.html.twig' with { event: event, manage_visibility: true } %}
-        {% else %}
-          <p>Vous n'avez pas d'événement à venir.</p>
-        {% endfor %}
-      </div>
-      <div class="card-grid event-create-grid">
         <a class="card event-card create-card" href="{{ path('event_new') }}">
           <div class="event-title">+ Créer un événement</div>
         </a>
+        {% for event in events %}
+          {% include 'event/card.html.twig' with { event: event, manage_event: true } %}
+        {% endfor %}
       </div>
+      {% if events is empty %}
+        <p>Vous n'avez pas d'événement à venir.</p>
+      {% endif %}
       <div class="dashboard-links">
         <a href="{{ path('my_events') }}">Tous mes événements →</a>
       </div>
     </section>
 
-    {% include 'account/_request_preview.html.twig' with {
-      sectionId: 'my-proposals', title: 'Mes propositions', requests: proposals, variant: 'sent',
-      emptyMessage: "Vous n'avez pas encore proposé d'évènements.",
-      historyUrl: path('sent_proposals') ~ '#sent-proposals', historyLabel: 'Toutes mes propositions'
-    } only %}
+    <section class="dashboard-section" id="my-proposals">
+      <h2>Mes propositions</h2>
+      {% if proposals is not empty %}
+        <div class="card-grid">
+          {% for proposal in proposals %}
+            {% include 'request/request_card.twig' with { request: proposal, variant: 'sent' } %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <p>Vous n'avez pas encore proposé d'évènements.</p>
+      {% endif %}
+      <div class="dashboard-links">
+        <a href="{{ path('sent_proposals') }}">Toutes mes propositions →</a>
+      </div>
+    </section>
 
-    {% include 'account/_request_preview.html.twig' with {
-      sectionId: 'received-applications', title: 'Mes demandes reçues', requests: applications, variant: 'received',
-      emptyMessage: "Vous n'avez pas de demande reçue en cours.",
-      historyUrl: path('sent_proposals') ~ '#received-applications', historyLabel: 'Toutes mes demandes reçues'
-    } only %}
+    <section class="dashboard-section" id="received-applications">
+      <h2>Mes demandes reçues</h2>
+      {% if applications is not empty %}
+        <div class="card-grid">
+          {% for application in applications %}
+            {% include 'request/request_card.twig' with { request: application, variant: 'received' } %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <p>Vous n'avez pas de demande reçue en cours.</p>
+      {% endif %}
+      <div class="dashboard-links">
+        <a href="{{ path('received_applications') }}">Toutes mes demandes reçues →</a>
+      </div>
+    </section>
   </div>
 {% endblock %}

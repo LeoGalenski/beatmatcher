@@ -134,11 +134,15 @@ sans sauvegarde d'un relevé MongoDB.
 
 ## Espaces personnels et annulation des demandes
 
-`/dashboard` affiche trois événements à venir du propriétaire (publiés, masqués
+`/dashboard` affiche trois événements à venir du propriétaire (disponibles
 ou réservés), trois propositions envoyées en cours et trois candidatures reçues
 en cours. `/dashboard/dj` présente le profil DJ, sa modification, trois candidatures
 et trois invitations reçues en cours. Sans profil DJ, un lien permet de le créer.
 Les espaces sont reliés et restent accessibles au même compte ROLE_USER.
+
+Le masquage manuel des événements est supprimé. La migration
+`Version20261012090000` remet les anciens événements `hidden` à `available`,
+ou à `booked` si un DJ leur est associé, sans supprimer de données.
 
 Les aperçus sont limités en base : prochains événements par date croissante,
 demandes récentes par date puis identifiant décroissants. Une demande en cours

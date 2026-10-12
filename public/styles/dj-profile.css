@@ -24,6 +24,9 @@
 
 .dj-meta {
     width: 40%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .dj-meta > * {

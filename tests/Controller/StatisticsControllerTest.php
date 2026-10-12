@@ -81,7 +81,7 @@ final class StatisticsControllerTest extends WebTestCase
         self::assertSelectorTextSame('.statistics-genres tbody tr:last-child td:last-child', '0');
         self::assertSelectorTextSame('.statistics-types tbody tr:nth-child(5) td', '3');
         self::assertTrue($client->getResponse()->headers->hasCacheControlDirective('no-store'));
-        $event->hide(); $pending->setStatus('refused'); $em->flush();
+        $event->book($dj); $pending->setStatus('refused'); $em->flush();
         $client->request('GET', '/stats');
         self::assertSelectorTextSame('#stats-events', '0');
         self::assertSelectorTextSame('#stats-pending-requests', '0');

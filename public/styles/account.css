@@ -1,4 +1,3 @@
-.dashboard-heading,
 .dashboard-links {
     display: flex;
     align-items: center;
@@ -7,17 +6,26 @@
     gap: 16px;
 }
 
-.dashboard-heading h1 {
+.dashboard-page > h1 {
+    text-align: center;
+}
+
+.dashboard-page > .dashboard-space-link {
     margin: 0;
 }
 
-.dashboard-heading a {
-    font-size: 0.9rem;
+.dashboard-space-link a {
+    font-size: 1rem;
 }
 
-.dashboard-heading a,
-.dashboard-page > p a {
-    text-decoration: underline;
+.dashboard-page > .account-actions a {
+    font-size: 1rem;
+}
+
+.account-edit-form .form-actions {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
 }
 
 .dashboard-section {
@@ -28,22 +36,30 @@
 
 .dashboard-links {
     margin-top: 20px;
+    justify-content: center;
+    text-align: center;
 }
 
-.dashboard-links a {
+.dashboard-section > h2,
+.dashboard-section > p,
+.request-history > h1,
+.request-history > p {
+    text-align: center;
+}
+
+.dashboard-links a,
+.account-link-button {
+    display: inline-block;
     padding: 8px 12px;
     border: 1px solid var(--border);
     border-radius: 5px;
     background: var(--surface);
+    text-decoration: none;
 }
 
 .dashboard-page .card {
     min-width: 0;
     overflow-wrap: anywhere;
-}
-
-.dashboard-page .event-create-grid {
-    margin-top: 20px;
 }
 
 .profile-details {
@@ -103,8 +119,7 @@
 }
 
 @media (max-width: 768px) {
-    .dashboard-heading {
-        flex-direction: column;
+    .dashboard-page > .dashboard-space-link {
         text-align: center;
     }
 

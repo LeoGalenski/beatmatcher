@@ -4,31 +4,52 @@
 
 {% block body %}
   <div class="container account-page dashboard-page">
-    <div class="dashboard-heading">
-      <h1>Mon espace DJ</h1>
-      <a href="{{ path('account_dashboard') }}">Accéder à l'espace organisateur →</a>
-    </div>
+    <h1>Mon espace DJ</h1>
+    <p class="dashboard-space-link">
+      <a class="account-link-button" href="{{ path('account_dashboard') }}">Accéder à l'espace organisateur</a>
+    </p>
 
     {% if djProfile %}
-      <section class="dashboard-section" aria-label="Mon profil DJ">
+    <div class="surface">
+      <section aria-label="Mon profil DJ">
         {% include 'dj/_profile_details.html.twig' with { dj: djProfile, embedded: true } only %}
         <div class="account-actions">
           <a href="{{ path('dj_profile_edit') }}">Modifier mon profil DJ</a>
         </div>
-        <p><a href="{{ path('my_dj_profile') }}">Toutes mes prestations, à venir et passées →</a></p>
+      </section>
+      </div>
+
+      <section class="dashboard-section" id="my-applications">
+        <h2>Mes candidatures</h2>
+        {% if applications is not empty %}
+          <div class="card-grid">
+            {% for application in applications %}
+              {% include 'request/request_card.twig' with { request: application, variant: 'sent' } %}
+            {% endfor %}
+          </div>
+        {% else %}
+          <p>Vous n'avez pas de candidature en cours.</p>
+        {% endif %}
+        <div class="dashboard-links">
+          <a href="{{ path('sent_applications') }}">Toutes mes candidatures →</a>
+        </div>
       </section>
 
-      {% include 'account/_request_preview.html.twig' with {
-        sectionId: 'my-applications', title: 'Mes candidatures', requests: applications, variant: 'sent',
-        emptyMessage: "Vous n'avez pas de candidature en cours.",
-        historyUrl: path('sent_applications'), historyLabel: 'Toutes mes candidatures'
-      } only %}
-
-      {% include 'account/_request_preview.html.twig' with {
-        sectionId: 'my-invitations', title: 'Mes invitations reçues', requests: proposals, variant: 'received',
-        emptyMessage: "Vous n'avez pas d'invitation reçue en cours.",
-        historyUrl: path('dj_proposals'), historyLabel: 'Toutes mes invitations'
-      } only %}
+      <section class="dashboard-section" id="my-invitations">
+        <h2>Mes invitations reçues</h2>
+        {% if proposals is not empty %}
+          <div class="card-grid">
+            {% for proposal in proposals %}
+              {% include 'request/request_card.twig' with { request: proposal, variant: 'received' } %}
+            {% endfor %}
+          </div>
+        {% else %}
+          <p>Vous n'avez pas d'invitation reçue en cours.</p>
+        {% endif %}
+        <div class="dashboard-links">
+          <a href="{{ path('dj_proposals') }}">Toutes mes invitations →</a>
+        </div>
+      </section>
     {% else %}
       <p>Vous n'avez pas encore de profil DJ.</p>
       <div class="account-actions">

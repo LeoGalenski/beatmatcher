@@ -22,20 +22,6 @@ final class EventTest extends TestCase
         self::assertFalse($event->isOver($this->now()));
     }
 
-    public function testHiddenEventIsNotPubliclyAvailable(): void
-    {
-        $event = (new Event())
-            ->setStartsAt(new \DateTimeImmutable('2026-08-28 12:00:00'))
-            ->hide();
-
-        self::assertTrue($event->isHidden());
-        self::assertFalse($event->isPubliclyAvailable($this->now()));
-
-        $event->publish();
-
-        self::assertTrue($event->isPubliclyAvailable($this->now()));
-    }
-
     public function testBookedEventIsNotPubliclyAvailable(): void
     {
         $djProfile = new DjProfile();

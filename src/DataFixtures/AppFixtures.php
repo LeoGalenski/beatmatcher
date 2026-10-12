@@ -171,7 +171,6 @@ final class AppFixtures extends Fixture implements DependentFixtureInterface
                 ->setNotes('Brief de demonstration : ambiance conviviale, programmation adaptee au public.')
                 ->setStatus(match (true) {
                     $djProfile !== null => Event::STATUS_BOOKED,
-                    in_array($index, [7, 10], true) => Event::STATUS_HIDDEN,
                     default => Event::STATUS_AVAILABLE,
                 });
 

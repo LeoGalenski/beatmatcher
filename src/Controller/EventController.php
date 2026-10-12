@@ -127,37 +127,6 @@ final class EventController extends AbstractController
         ]);
     }
 
-    #[Route('/events/{id<\\d+>}/visibility', name: 'event_toggle_visibility', methods: ['POST'])]
-    #[IsGranted('ROLE_USER')]
-    public function toggleVisibility(Event $event, Request $request, EntityManagerInterface $em): Response
-    {
-        if ($event->getOrganizer() !== $this->getUser()) {
-            throw $this->createAccessDeniedException();
-        }
-
-        $submittedToken = $request->request->getString('_token');
-        if (!$this->isCsrfTokenValid('visibility_event_' . $event->getId(), $submittedToken)) {
-            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
-        }
-
-        if ($event->isOver() || $event->isBooked()) {
-            throw $this->createAccessDeniedException('La visibilité de cet évènement ne peut plus être modifiée.');
-        }
-
-        if ($event->isHidden()) {
-            $event->publish();
-            $message = 'L’évènement est maintenant visible.';
-        } else {
-            $event->hide();
-            $message = 'L’évènement est maintenant masqué.';
-        }
-
-        $em->flush();
-        $this->addFlash('success', $message);
-
-        return $this->redirectToRoute('my_events');
-    }
-
     // Supprimer un event
     #[Route('/events/{id<\\d+>}/delete', name: 'event_delete', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]

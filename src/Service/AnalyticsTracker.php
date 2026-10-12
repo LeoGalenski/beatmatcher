@@ -33,7 +33,7 @@ final class AnalyticsTracker
             }
         }
         try {
-            // Une écriture atomique, sans relire puis écraser les totaux.
+            // Mise à jour du document
             $this->documentManager->getDocumentCollection(AnalyticsCounters::class)->updateOne(
                 ['_id' => AnalyticsCounters::ID], ['$inc' => $increments], ['upsert' => true],
             );

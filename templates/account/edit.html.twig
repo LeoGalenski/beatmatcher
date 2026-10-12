@@ -7,7 +7,7 @@
 <div class='details'>
   <h1>Modifier mon profil</h1>
 
-  {{ form_start(form) }}
+  {{ form_start(form, { attr: { class: 'account-edit-form' } }) }}
     {{ form_errors(form) }}
     {{ form_row(form.firstname) }}
     {{ form_row(form.lastname) }}

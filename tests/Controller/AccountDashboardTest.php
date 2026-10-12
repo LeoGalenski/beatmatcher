@@ -54,8 +54,7 @@ final class AccountDashboardTest extends WebTestCase
     public function testOrganizerSeesThreeUpcomingEventsAndActiveRequestsOnly(): void
     {
         $event = $this->event($this->owner, 'Premier publié', '+1 day');
-        $hidden = $this->event($this->owner, 'Deuxième masqué', '+2 days');
-        $hidden->hide();
+        $this->event($this->owner, 'Deuxième publié', '+2 days');
         $booked = $this->event($this->owner, 'Troisième réservé', '+3 days');
         $booked->book($this->otherDj);
         $this->event($this->owner, 'Quatrième événement', '+4 days');
@@ -68,7 +67,7 @@ final class AccountDashboardTest extends WebTestCase
             $this->request($event, $this->otherDj, $type, EventRequest::STATUS_CANCELLED, "$type annulée");
             $this->request($event, $this->otherDj, $type, EventRequest::STATUS_REFUSED, "$type refusée");
             $this->request($event, $this->otherDj, $type, EventRequest::STATUS_ACCEPTED, "$type acceptée");
-            foreach ([$past, $hidden, $booked, $foreign] as $unavailable) {
+            foreach ([$past, $booked, $foreign] as $unavailable) {
                 $this->request($unavailable, $this->otherDj, $type, EventRequest::STATUS_PENDING, 'Hors aperçu');
             }
         }
@@ -77,10 +76,18 @@ final class AccountDashboardTest extends WebTestCase
         $crawler = $this->client->request('GET', '/dashboard');
         self::assertResponseIsSuccessful();
         self::assertSelectorCount(1, 'h1');
+        self::assertSelectorExists('.dashboard-page > h1');
+        self::assertSelectorNotExists('.dashboard-heading');
+        self::assertSelectorExists('.account-actions a[href="/dashboard/account"]');
+        self::assertSelectorTextContains('.dashboard-space-link .account-link-button', "Accéder à l'espace DJ");
         self::assertSelectorCount(3, '.event-card:not(.create-card)');
-        self::assertSame(['Premier publié', 'Deuxième masqué', 'Troisième réservé'], $crawler->filter('.event-card:not(.create-card) .event-title')->each(fn ($node) => $node->text()));
+        self::assertSame(['Premier publié', 'Deuxième publié', 'Troisième réservé'], $crawler->filter('.event-card:not(.create-card) .event-title')->each(fn ($node) => $node->text()));
+        self::assertSelectorNotExists('form[action$="/visibility"]');
         self::assertSelectorCount(3, '#my-proposals .card');
         self::assertSelectorCount(3, '#received-applications .card');
+        self::assertSelectorCount(3, '.dashboard-section > .card-grid');
+        self::assertSelectorExists('.create-card[href="/events/new"]');
+        self::assertSelectorExists('a[href="/account/my-applications"]');
         self::assertSelectorTextContains('#my-proposals', 'proposal actif 4');
         self::assertSelectorTextNotContains('main', 'actif 1');
         self::assertSelectorTextNotContains('main', 'Hors aperçu');
@@ -95,9 +102,19 @@ final class AccountDashboardTest extends WebTestCase
         self::assertSelectorTextNotContains('main', 'Événement privé autre');
         $this->client->request('GET', '/account/my-proposals');
         self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.account-link-button[href="/dashboard"]', 'Retour');
         self::assertSelectorTextContains('main', 'proposal annulée');
+        self::assertSelectorTextNotContains('main', 'application refusée');
+        self::assertSelectorTextNotContains('main', 'application acceptée');
+        self::assertSelectorCount(1, '.card-grid');
+        $this->client->request('GET', '/account/my-applications');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.account-link-button[href="/dashboard"]', 'Retour');
         self::assertSelectorTextContains('main', 'application refusée');
         self::assertSelectorTextContains('main', 'application acceptée');
+        self::assertSelectorTextNotContains('main', 'proposal annulée');
+        self::assertSelectorTextNotContains('main', 'Événement privé autre');
+        self::assertSelectorCount(1, '.card-grid');
     }
 
     public function testDjSeesOwnProfileAndThreeRequestsInEachDirection(): void
@@ -130,6 +147,7 @@ final class AccountDashboardTest extends WebTestCase
             $this->client->request('GET', $url);
             self::assertResponseIsSuccessful();
             self::assertSelectorTextContains('main', 'annulée DJ');
+            self::assertSelectorTextContains('.account-link-button[href="/dashboard/dj"]', 'Retour');
             self::assertSelectorTextContains('main', 'Demande passée');
             self::assertSelectorTextNotContains('main', 'Demande autre DJ');
         }
@@ -146,10 +164,27 @@ final class AccountDashboardTest extends WebTestCase
         self::assertSelectorExists('.create-card[href="/events/new"]');
         self::assertSelectorTextContains('main', "Vous n'avez pas encore proposé d'évènements.");
         self::assertSelectorExists('a[href="/account/my-events"]');
+        self::assertSelectorCount(1, '.card-grid');
+        self::assertSelectorNotExists('#my-proposals .card-grid');
+        self::assertSelectorNotExists('#received-applications .card-grid');
+        foreach (['/account/my-proposals', '/account/my-applications', '/account/dj/my-applications', '/account/dj/my-dj-proposals'] as $url) {
+            $this->client->request('GET', $url);
+            self::assertResponseIsSuccessful();
+            self::assertSelectorCount(0, '.card-grid');
+        }
         $this->client->request('GET', '/dashboard/dj');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('main', 'Créer mon profil DJ');
         self::assertSelectorNotExists('.dj-header');
+    }
+
+    public function testAccountEditHasSaveAndCancelInTheSameActionGroup(): void
+    {
+        $this->client->loginUser($this->owner);
+        $this->client->request('GET', '/dashboard/account/edit');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('form.account-edit-form .form-actions > button[type="submit"]');
+        self::assertSelectorExists('form.account-edit-form .form-actions > a[href="/dashboard"]');
     }
 
     public function testNotificationLinkHasLabelAndOnlyShowsBadgeWhenPending(): void

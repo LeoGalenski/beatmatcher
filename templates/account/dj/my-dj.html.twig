@@ -5,7 +5,7 @@
 {% block body %}
   <div class="surface">
     <h1>Mon profil DJ</h1>
-    <p><a href="{{ path('dj_dashboard') }}">← Mon espace DJ</a></p>
+    <p><a class="account-link-button" href="{{ path('dj_dashboard') }}">Retour</a></p>
     {% if not djProfile %}
       <p>Vous n'avez pas encore de profil DJ.</p>
       <div class="account-actions">

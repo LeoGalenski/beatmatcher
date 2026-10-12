@@ -1,37 +1,24 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}
-	{{ 'Mes demandes' }}
+	{{ 'Mes propositions' }}
 {% endblock %}
 
 {% block body %}
 
-	<div class="container">
-		<h1>Mes demandes</h1>
-        <p><a href="{{ path('account_dashboard') }}">← Mon espace</a></p>
-        <p>Historique complet : demandes en attente, acceptées, refusées ou annulées.</p>
-
-    <section class="split-section" id="received-applications">
-        <h2>Mes demandes reçues</h2>
-        <div class="card-grid">
-          {% for application in applications %}
-          {% include 'request/request_card.twig' with { request: application, variant: 'received' } %}
-        {% else %}
-          <p>Vous n'avez pas encore reçu de demande.</p>
-        {% endfor %}
-      </div>
-    </section>
-
-    <section class="split-section" id="sent-proposals">
-        <h2>Mes propositions</h2>
+	<div class="container request-history">
+		<h1>Mes propositions</h1>
+        <p><a class="account-link-button" href="{{ path('account_dashboard') }}">Retour</a></p>
+        <p>Historique complet : propositions en attente, acceptées, refusées ou annulées.</p>
+      {% if proposals is not empty %}
         <div class="card-grid">
           {% for proposal in proposals %}
           {% include 'request/request_card.twig' with { request: proposal, variant: 'sent' } %}
-        {% else %}
-          <p>Vous n'avez pas encore proposé d'évènements.</p>
         {% endfor %}
       </div>
-    </section>
+      {% else %}
+        <p>Vous n'avez pas encore proposé d'évènements.</p>
+      {% endif %}
 	</div>
 
 {% endblock %}

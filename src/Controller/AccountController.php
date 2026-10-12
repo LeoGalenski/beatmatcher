@@ -117,7 +117,18 @@ final class AccountController extends AbstractController
         $user = $this->getUser();
         return $this->render('account/my-proposals.html.twig', [
             'proposals' => $request->findProposalsForOrganizer($user),
-            'applications' => $request->findApplicationsForOrganizer($user)
+        ]);
+    }
+
+    #[Route('/account/my-applications', name: 'received_applications', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+    public function applications(EventRequestRepository $requests): Response
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+
+        return $this->render('account/my-applications.html.twig', [
+            'applications' => $requests->findApplicationsForOrganizer($user),
         ]);
     }
 
