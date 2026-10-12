@@ -8,21 +8,27 @@
 
 	<div class="container">
 		<h1>Mes demandes</h1>
+        <p><a href="{{ path('account_dashboard') }}">← Mon espace</a></p>
+        <p>Historique complet : demandes en attente, acceptées, refusées ou annulées.</p>
 
-    <section class="split-section">
-        <h2>Reçues</h2>
+    <section class="split-section" id="received-applications">
+        <h2>Mes demandes reçues</h2>
         <div class="card-grid">
           {% for application in applications %}
           {% include 'request/request_card.twig' with { request: application, variant: 'received' } %}
+        {% else %}
+          <p>Vous n'avez pas encore reçu de demande.</p>
         {% endfor %}
       </div>
     </section>
 
-    <section class="split-section">
-        <h2>Envoyées</h2>
+    <section class="split-section" id="sent-proposals">
+        <h2>Mes propositions</h2>
         <div class="card-grid">
           {% for proposal in proposals %}
           {% include 'request/request_card.twig' with { request: proposal, variant: 'sent' } %}
+        {% else %}
+          <p>Vous n'avez pas encore proposé d'évènements.</p>
         {% endfor %}
       </div>
     </section>

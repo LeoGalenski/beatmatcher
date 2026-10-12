@@ -9,7 +9,7 @@ use App\Entity\EventRequest;
 use App\Entity\Genre;
 use App\Entity\User;
 use App\Repository\EventRepository;
-use App\Service\AnalyticsTracker;
+use App\Form\SearchEventType;
 use App\Service\AnalyticsSummary;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -23,7 +23,6 @@ final class StatisticsController extends AbstractController
     public function index(
         EntityManagerInterface $entityManager,
         EventRepository $events,
-        AnalyticsTracker $analytics,
         AnalyticsSummary $analyticsSummary,
         LoggerInterface $logger,
     ): Response {
@@ -34,35 +33,24 @@ final class StatisticsController extends AbstractController
             'status' => EventRequest::STATUS_PENDING,
         ]);
 
-        $analytics->trackStatistics($userCount, $djCount, $availableEventCount, $pendingRequestCount);
-
         $searchSummary = null;
         try {
-            $searchSummary = $analyticsSummary->getSearchSummary(10);
+            $searchSummary = $analyticsSummary->getSearchSummary();
         } catch (\Throwable $exception) {
             $logger->warning('Unable to read search analytics.', ['exception' => $exception]);
         }
 
-        // MongoDB conserve les slugs ; MariaDB fournit les noms à afficher.
-        $genreNames = [];
-        if ($searchSummary !== null && $searchSummary['topGenres'] !== []) {
-            $genres = $entityManager->getRepository(Genre::class)->findBy([
-                'slug' => array_column($searchSummary['topGenres'], 'value'),
-            ]);
-            foreach ($genres as $genre) {
-                $genreNames[$genre->getSlug()] = $genre->getName();
-            }
-        }
+        $genres = $entityManager->getRepository(Genre::class)->findBy([], ['name' => 'ASC']);
 
         $response = $this->render('statistics/index.html.twig', [
             'userCount' => $userCount,
             'djCount' => $djCount,
             'availableEventCount' => $availableEventCount,
             'pendingRequestCount' => $pendingRequestCount,
-            'searchCount' => $searchSummary === null ? null : array_sum(array_column($searchSummary['searchesByTarget'], 'count')),
-            'topGenres' => $searchSummary['topGenres'] ?? [],
-            'topTypes' => $searchSummary['topTypes'] ?? [],
-            'genreNames' => $genreNames,
+            'searchCount' => $searchSummary === null ? null : array_sum($searchSummary['searches']),
+            'summary' => $searchSummary,
+            'genres' => $genres,
+            'eventTypes' => SearchEventType::TYPES,
         ]);
         $response->headers->set('Cache-Control', 'no-store');
 

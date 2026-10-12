@@ -88,12 +88,18 @@ docker compose --env-file .env.docker exec app php bin/phpunit
 
 ## Analytics
 
-Chaque recherche valide sur les listes d'évènements et de DJ ajoute un document
-dans MongoDB. La synthèse regroupe les recherches par cible et classe les lieux
-et genres les plus recherchés :
+Chaque recherche soumise et valide met à jour le même document MongoDB :
+`analytics_counters`, identifiant `searches`. Ce n'est pas un fichier JSON
+créé à chaque recherche. Les incréments atomiques `$inc` ajoutent 1 au total
+DJ ou événement et à chaque genre sélectionné pour cette cible. Les types
+sélectionnés sont également comptés pour les recherches d'événements.
+
+Une recherche répétée ou sans résultat compte aussi. Sans genre sélectionné,
+seul le total de recherches augmente. Une valeur sélectionnée plusieurs fois
+dans la même recherche n'est comptée qu'une fois.
 
 ```bash
-php bin/console app:analytics:summary --limit=10
+php bin/console app:analytics:summary
 ```
 
 La commande nécessite une connexion MongoDB active. Une panne MongoDB n'empêche
@@ -105,29 +111,58 @@ DJ et d'événements disponibles à la réservation. Un profil DJ appartient à 
 utilisateur déjà compté. Les événements suivent les mêmes critères que la liste
 publique : statut `available`, aucun DJ attribué et date de début non passée.
 
-À chaque consultation, `StatisticsController` lit les compteurs dans MariaDB,
-puis `AnalyticsTracker` enregistre un document `stats.view` daté dans MongoDB,
-avec `userCount`, `djCount`, `availableEventCount` et `pendingRequestCount`. Ce relevé ne contient pas
-l'identité du visiteur. Si MongoDB est indisponible, les compteurs restent
-affichés et l'échec d'enregistrement est journalisé. Ces relevés représentent
-les consultations de la page, pas un suivi périodique automatique.
+Consulter `/stats` ne provoque aucune écriture MongoDB. La page et la commande
+affichent tous les genres du catalogue MariaDB, y compris ceux à zéro, dans
+un tableau « Genre | DJ | Événements », puis tous les types d'événements et
+leur nombre de sélections. Il n'y a plus de top 10 ni de statistiques de villes.
+La somme des sélections peut dépasser le nombre de recherches.
 
-La page affiche aussi le total des recherches `event.search` et `dj.search`
-enregistrées dans MongoDB, ainsi que les dix genres les plus recherchés sur
-tout l'historique conservé. Chaque genre sélectionné dans une recherche compte
-une fois : la somme des occurrences de genres peut donc dépasser le nombre de
-recherches. Une recherche répétée est comptée à nouveau. Les consultations de
-`/stats` ne sont pas comptées comme des recherches. Sans connexion MongoDB,
-ces statistiques sont indiquées comme indisponibles, et non comme nulles.
-
-Le classement des types d'événements (Mariage, Festival, etc.) utilise le filtre
-`types` déjà enregistré dans les recherches `event.search`. Chaque type
-sélectionné est compté, y compris pour une recherche sans résultat. Ce classement
-est également disponible dans `app:analytics:summary`.
+Le nouveau comptage démarre à zéro : l'ancienne collection `analytics_events`
+est conservée mais n'est plus alimentée ni utilisée. Le premier incrément crée
+le document s'il est absent (`upsert`). Les genres sont identifiés par leur ID
+SQL préfixé par `g` ; leurs noms sont lus dans le catalogue. Ces identifiants
+doivent rester stables : purger/recréer les genres exige de réconcilier les compteurs.
+Aucun utilisateur, lieu, date ou nombre de résultats n'est enregistré dans ces
+compteurs. Ils ne permettent pas une analyse par période. Si MongoDB est
+injoignable, les statistiques sont indiquées comme indisponibles, et non nulles.
 
 Le compteur « Demandes en attente de confirmation » compte toutes les lignes
 `event_requests` au statut `pending`, sans filtre sur la date ou la visibilité
 de l'événement. Une candidature et une invitation pour le même couple
-DJ/événement comptent donc deux fois. Ce nombre est lu dans MariaDB et conservé
-dans chaque nouveau relevé MongoDB (`pendingRequestCount`) ; les anciens relevés
-ne possèdent pas ce champ.
+DJ/événement comptent donc deux fois. Ce nombre est lu dans MariaDB uniquement,
+sans sauvegarde d'un relevé MongoDB.
+
+## Espaces personnels et annulation des demandes
+
+`/dashboard` affiche trois événements à venir du propriétaire (publiés, masqués
+ou réservés), trois propositions envoyées en cours et trois candidatures reçues
+en cours. `/dashboard/dj` présente le profil DJ, sa modification, trois candidatures
+et trois invitations reçues en cours. Sans profil DJ, un lien permet de le créer.
+Les espaces sont reliés et restent accessibles au même compte ROLE_USER.
+
+Les aperçus sont limités en base : prochains événements par date croissante,
+demandes récentes par date puis identifiant décroissants. Une demande en cours
+est pending et liée à un événement à venir, available, sans DJ retenu.
+Les liens « Tous/Toutes… » donnent accès aux listes complètes, y compris les
+éléments passés, refusés ou annulés. Les informations personnelles et les
+prestations du DJ restent accessibles.
+
+Annuler sa propre demande pending conserve sa ligne avec le statut **cancelled**.
+L’action vérifie le voter et le CSRF ; une nouvelle demande peut ensuite être
+créée si aucune autre demande ne bloque. Les demandes acceptées ou refusées
+ne peuvent pas être annulées. Une annulation n’annule pas l’événement.
+
+La migration `Version20261011090000` harmonise les valeurs `canceled` en
+`cancelled`, sans nouvelle colonne ni suppression. La migration précédente
+`Version20261009090000` est conservée dans l'historique. Après récupération du
+code, appliquer les migrations en attente dans l'ordre :
+
+```bash
+php bin/console doctrine:migrations:status
+php bin/console doctrine:migrations:migrate --no-interaction
+```
+
+Limites conservées : pas de protection contre deux envois exactement simultanés,
+ni d’archivage des événements supprimés (leurs demandes sont supprimées en cascade).
+Le bilan de périmètre et les points restants pour la présentation sont dans
+le dépôt documentaire voisin : `docs/BILAN_PERIMETRE_2026-10-09.md`.

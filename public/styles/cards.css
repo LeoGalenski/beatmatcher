@@ -7,13 +7,18 @@
     justify-content: space-between;
 }
 
-.card-grid:has(> .card:only-child) {
+.card-grid:not(.dj-grid):has(> .card:only-child) {
     grid-template-columns: 350px;
     justify-content: center;
 }
 
 .dj-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dj-grid:has(> .dj-card:only-child) {
+    grid-template-columns: calc((100% - var(--grid-gap)) / 2);
+    justify-content: center;
 }
 
 .card {
@@ -201,7 +206,8 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .dj-grid {
+    .dj-grid,
+    .dj-grid:has(> .dj-card:only-child) {
         grid-template-columns: 1fr;
     }
 }
@@ -211,7 +217,7 @@
         grid-template-columns: 1fr;
     }
 
-    .card-grid:has(> .card:only-child) {
+    .card-grid:not(.dj-grid):has(> .card:only-child) {
         grid-template-columns: minmax(0, 1fr);
     }
 

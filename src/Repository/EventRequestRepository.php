@@ -6,6 +6,7 @@ namespace App\Repository;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Doctrine\ORM\QueryBuilder;
 use App\Entity\EventRequest;
 use App\Entity\Event;
 use App\Entity\User;
@@ -19,6 +20,44 @@ final class EventRequestRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, EventRequest::class);
+    }
+
+    /** @return EventRequest[] */
+    public function findActiveForOrganizer(User $organizer, string $type, int $limit = 3): array
+    {
+        return $this->activeRequests($type, $limit)
+            ->andWhere('e.organizer = :organizer')
+            ->setParameter('organizer', $organizer)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /** @return EventRequest[] */
+    public function findActiveForDj(DjProfile $dj, string $type, int $limit = 3): array
+    {
+        return $this->activeRequests($type, $limit)
+            ->andWhere('er.djProfile = :dj')
+            ->setParameter('dj', $dj)
+            ->getQuery()
+            ->getResult();
+    }
+
+    private function activeRequests(string $type, int $limit): QueryBuilder
+    {
+        return $this->createQueryBuilder('er')
+            ->join('er.event', 'e')->addSelect('e')
+            ->andWhere('er.type = :type')
+            ->andWhere('er.status = :pending')
+            ->andWhere('e.status = :available')
+            ->andWhere('e.djProfile IS NULL')
+            ->andWhere('e.startsAt >= :now')
+            ->setParameter('type', $type)
+            ->setParameter('pending', EventRequest::STATUS_PENDING)
+            ->setParameter('available', Event::STATUS_AVAILABLE)
+            ->setParameter('now', new \DateTimeImmutable())
+            ->orderBy('er.createdAt', 'DESC')
+            ->addOrderBy('er.id', 'DESC')
+            ->setMaxResults($limit);
     }
 
     public function findBlockingRequest(Event $event, DjProfile $djProfile, string $type): ?EventRequest

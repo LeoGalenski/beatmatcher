@@ -37,8 +37,6 @@ final class EventController extends AbstractController
             $analytics->trackSearch(
                 target: 'event',
                 filters: $filters,
-                resultCount: count($eventList),
-                userId: $this->getUser() instanceof User ? $this->getUser()->getId() : null,
             );
         }
 

@@ -11,6 +11,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Form\UserType;
 use App\Repository\EventRepository;
 use App\Entity\User;
+use App\Entity\EventRequest;
 use App\Repository\EventRequestRepository;
 
 // Contrôleur de l'espace utilisateur
@@ -19,9 +20,31 @@ final class AccountController extends AbstractController
     // Afficher le dashboard
     #[Route('/dashboard', name: 'account_dashboard', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
-    public function dashboard(): Response
+    public function dashboard(EventRepository $events, EventRequestRepository $requests): Response
     {
-        return $this->render('account/dashboard.html.twig');
+        /** @var User $user */
+        $user = $this->getUser();
+
+        return $this->render('account/dashboard.html.twig', [
+            'events' => $events->findUpcomingByOrganizer($user),
+            'proposals' => $requests->findActiveForOrganizer($user, EventRequest::TYPE_PROPOSAL),
+            'applications' => $requests->findActiveForOrganizer($user, EventRequest::TYPE_APPLICATION),
+        ]);
+    }
+
+    #[Route('/dashboard/dj', name: 'dj_dashboard', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+    public function djDashboard(EventRequestRepository $requests): Response
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+        $profile = $user->getDjProfile();
+
+        return $this->render('account/dj/dashboard.html.twig', [
+            'djProfile' => $profile,
+            'applications' => $profile ? $requests->findActiveForDj($profile, EventRequest::TYPE_APPLICATION) : [],
+            'proposals' => $profile ? $requests->findActiveForDj($profile, EventRequest::TYPE_PROPOSAL) : [],
+        ]);
     }
 
     // Afficher le profil de l'organisateur

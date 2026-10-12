@@ -46,6 +46,21 @@ final class EventRepository extends ServiceEntityRepository
     /**
      * @return Event[]
      */
+    public function findUpcomingByOrganizer(User $organizer, int $limit = 3): array
+    {
+        return $this->createQueryBuilder('e')
+            ->andWhere('e.organizer = :organizer')
+            ->andWhere('e.startsAt >= :now')
+            ->setParameter('organizer', $organizer)
+            ->setParameter('now', new \DateTimeImmutable())
+            ->orderBy('e.startsAt', 'ASC')
+            ->addOrderBy('e.id', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /** @return Event[] */
     public function findByOrganizer(User $organizer): array
     {
         return $this->createQueryBuilder('e')

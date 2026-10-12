@@ -135,7 +135,7 @@ form.search-form {
 }
 
 .search-actions {
-    justify-content: flex-end;
+    justify-content: center;
 }
 
 .search-actions button {
@@ -171,6 +171,11 @@ form .form-actions {
     gap: 10px;
     flex-wrap: wrap;
     align-items: center;
+}
+
+.invitation-form .form-actions {
+    align-items: stretch;
+    margin-top: 20px;
 }
 
 form .form-actions a {
@@ -329,6 +334,11 @@ form input.genre-option-input {
     form {
         width: 100%;
         margin: 16px auto;
+    }
+
+    form.auth-form {
+        width: 85%;
+        max-width: 360px;
     }
 
     .search-panel-body {

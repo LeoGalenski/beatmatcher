@@ -1,13 +1,3 @@
-.container.account-page {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--grid-gap);
-}
-
-.container.account-page h1 {
-    flex: 0 0 100%;
-}
-
 .split-section {
     display: flex;
     flex-direction: column;

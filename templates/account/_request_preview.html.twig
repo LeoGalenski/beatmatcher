@@ -1,0 +1,14 @@
+<section class="dashboard-section" aria-labelledby="{{ sectionId }}-title" id="{{ sectionId }}">
+  <h2 id="{{ sectionId }}-title">{{ title }}</h2>
+  <p>En attente de réponse, pour des événements encore disponibles. L'historique reste accessible dans la liste complète.</p>
+  <div class="card-grid">
+    {% for request in requests %}
+      {% include 'request/request_card.twig' with { request: request, variant: variant } only %}
+    {% else %}
+      <p>{{ emptyMessage }}</p>
+    {% endfor %}
+  </div>
+  <div class="dashboard-links">
+    <a href="{{ historyUrl }}">{{ historyLabel }} →</a>
+  </div>
+</section>

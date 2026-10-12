@@ -178,6 +178,7 @@
 
     .home-highlights {
         width: 92%;
+        grid-template-columns: 1fr;
     }
 
     .home-card {

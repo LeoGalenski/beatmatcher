@@ -1,3 +1,51 @@
+.dashboard-heading,
+.dashboard-links {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.dashboard-heading h1 {
+    margin: 0;
+}
+
+.dashboard-heading a {
+    font-size: 0.9rem;
+}
+
+.dashboard-heading a,
+.dashboard-page > p a {
+    text-decoration: underline;
+}
+
+.dashboard-section {
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+}
+
+.dashboard-links {
+    margin-top: 20px;
+}
+
+.dashboard-links a {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface);
+}
+
+.dashboard-page .card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-page .event-create-grid {
+    margin-top: 20px;
+}
+
 .profile-details {
     width: 35%;
     margin: 0 auto 20px;
@@ -55,6 +103,16 @@
 }
 
 @media (max-width: 768px) {
+    .dashboard-heading {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .dashboard-links {
+        justify-content: center;
+        text-align: center;
+    }
+
     .profile-details {
         width: 100%;
     }

@@ -7,10 +7,14 @@
 {% block body %}
 
 	<div class="container">
-			<h2>Invitations reçues</h2>
+			<h1>Invitations reçues</h1>
+            <p><a href="{{ path('dj_dashboard') }}">← Mon espace DJ</a></p>
+            <p>Historique complet : invitations en attente, acceptées, refusées ou annulées.</p>
 			<div class="card-grid">
 				{% for proposal in proposals %}
 					{% include 'request/request_card.twig' with { request: proposal, variant: 'received' } %}
+				{% else %}
+                    <p>Vous n'avez pas encore reçu d'invitation.</p>
 				{% endfor %}
 			</div>
 	</div>

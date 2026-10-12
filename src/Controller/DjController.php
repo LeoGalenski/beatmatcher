@@ -35,8 +35,6 @@ final class DjController extends AbstractController
             $analytics->trackSearch(
                 target: 'dj',
                 filters: $filters,
-                resultCount: count($djList),
-                userId: $this->getUser() instanceof User ? $this->getUser()->getId() : null,
             );
         }
 

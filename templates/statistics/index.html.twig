@@ -36,41 +36,45 @@
         </dl>
 
         <p>Les profils DJ font partie des utilisateurs enregistrés. Les événements comptés sont à venir, visibles et encore disponibles à la réservation.</p>
-        <p>Les demandes en attente incluent toutes les candidatures et invitations non acceptées ni refusées, même si l’événement est passé ou masqué. Une candidature et une invitation pour le même DJ et le même événement comptent comme deux demandes.</p>
+        <p>Les demandes en attente incluent toutes les candidatures et invitations au statut « En attente », même si l’événement est passé ou masqué. Les demandes acceptées, refusées ou annulées sont exclues. Une candidature et une invitation pour le même DJ et le même événement comptent comme deux demandes.</p>
 
         <section class="statistics-genres" aria-labelledby="top-genres-title">
-            <h2 id="top-genres-title">Les 10 genres les plus recherchés</h2>
+            <h2 id="top-genres-title">Recherches par genre</h2>
             {% if searchCount is null %}
                 <p>Les statistiques de recherche sont temporairement indisponibles.</p>
             {% else %}
-                <p>Recherches d’événements et de DJ réunies, sur tout l’historique enregistré. Une recherche peut contenir plusieurs genres ; chaque genre sélectionné est compté.</p>
-                {% if topGenres is empty %}
-                    <p>Aucune recherche par genre enregistrée pour le moment.</p>
-                {% else %}
-                    <ol class="statistics-ranking">
-                        {% for genre in topGenres %}
-                            <li><span>{{ genreNames[genre.value] ?? genre.value }}</span> <strong>{{ genre.count }} recherche{{ genre.count > 1 ? 's' : '' }}</strong></li>
-                        {% endfor %}
-                    </ol>
-                {% endif %}
+                <p>Compteurs cumulés depuis la remise à zéro, sans historique individuel. Chaque genre sélectionné compte une fois par recherche, même sans résultat. Sans genre sélectionné, seul le total des recherches augmente.</p>
+                <table class="statistics-table">
+                    <caption>Nombre de sélections par genre et par recherche de DJ ou d’événement</caption>
+                    <thead><tr><th scope="col">Genre</th><th scope="col">DJ</th><th scope="col">Événements</th></tr></thead>
+                    <tbody>
+                    {% for genre in genres %}
+                        {% set counts = summary.genres['g' ~ genre.id] ?? {} %}
+                        <tr><th scope="row">{{ genre.name }}</th><td>{{ counts.dj ?? 0 }}</td><td>{{ counts.event ?? 0 }}</td></tr>
+                    {% else %}
+                        <tr><td colspan="3">Aucun genre dans le catalogue.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                    <tfoot><tr><th scope="row">Total des recherches</th><td>{{ summary.searches.dj }}</td><td>{{ summary.searches.event }}</td></tr></tfoot>
+                </table>
+                <p>Une recherche peut sélectionner plusieurs genres : la somme des lignes peut dépasser le total des recherches. Les recherches répétées comptent à nouveau.</p>
             {% endif %}
         </section>
         <section class="statistics-types" aria-labelledby="top-types-title">
-            <h2 id="top-types-title">Les types d’événements les plus recherchés</h2>
+            <h2 id="top-types-title">Recherches par type d’événement</h2>
             {% if searchCount is null %}
                 <p>Les statistiques de recherche sont temporairement indisponibles.</p>
             {% else %}
-                <p>Sur tout l’historique des recherches d’événements. Chaque type sélectionné est compté, même si la recherche n’a retourné aucun résultat.</p>
-                {% if topTypes is empty %}
-                    <p>Aucune recherche par type d’événement enregistrée pour le moment.</p>
-                {% else %}
-                    {% set typeLabels = {'Club-bar': 'Club / bar', 'Open-deck': 'Open deck'} %}
-                    <ol class="statistics-ranking">
-                        {% for type in topTypes %}
-                            <li><span>{{ typeLabels[type.value] ?? type.value }}</span> <strong>{{ type.count }} recherche{{ type.count > 1 ? 's' : '' }}</strong></li>
-                        {% endfor %}
-                    </ol>
-                {% endif %}
+                <p>Chaque type sélectionné dans une recherche d’événements compte une fois, même sans résultat.</p>
+                <table class="statistics-table">
+                    <caption>Nombre de sélections de chaque type d’événement</caption>
+                    <thead><tr><th scope="col">Type d’événement</th><th scope="col">Sélections</th></tr></thead>
+                    <tbody>
+                    {% for label, value in eventTypes %}
+                        <tr><th scope="row">{{ label }}</th><td>{{ summary.types[value] ?? 0 }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
             {% endif %}
         </section>
     </div>

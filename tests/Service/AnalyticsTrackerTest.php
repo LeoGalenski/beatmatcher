@@ -1,74 +1,53 @@
 <?php
-
 declare(strict_types=1);
-
 namespace App\Tests\Service;
-
-use App\Document\AnalyticsEvent;
+use App\Document\AnalyticsCounters;
 use App\Entity\Genre;
 use App\Service\AnalyticsTracker;
-use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ODM\MongoDB\DocumentManager;
+use MongoDB\Collection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 final class AnalyticsTrackerTest extends TestCase
 {
-    public function testTrackSearchNormalizesAndPersistsFilters(): void
+    public function testAtomicCountersDeduplicateSelectionsAndIgnorePersonalData(): void
     {
-        $genre = (new Genre())
-            ->setName('Techno')
-            ->setSlug('techno')
-            ->setColor('#000000');
-
-        $documentManager = $this->createMock(DocumentManager::class);
-        $documentManager
-            ->expects(self::once())
-            ->method('persist')
-            ->with(self::callback(static function (AnalyticsEvent $event): bool {
-                self::assertSame('event.search', $event->getName());
-                self::assertSame('42', $event->getUserId());
-                self::assertSame([
-                    'filters' => [
-                        'types' => ['Festival'],
-                        'dateFrom' => '2026-09-10',
-                        'location' => 'Paris',
-                        'genres' => ['techno'],
-                    ],
-                    'resultCount' => 3,
-                ], $event->getData());
-
-                return true;
-            }));
-        $documentManager->expects(self::once())->method('flush');
-
+        $genre = (new Genre())->setSlug('techno');
+        (new \ReflectionProperty(Genre::class, 'id'))->setValue($genre, 12);
+        $collection = $this->createMock(Collection::class);
+        $collection->expects(self::once())->method('updateOne')->with(
+            ['_id' => 'searches'],
+            ['$inc' => ['searches.event' => 1, 'genres.g12.event' => 1, 'types.Festival' => 1]],
+            ['upsert' => true],
+        );
+        $dm = $this->createMock(DocumentManager::class);
+        $dm->expects(self::once())->method('getDocumentCollection')->with(AnalyticsCounters::class)->willReturn($collection);
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::never())->method('warning');
-
-        $tracker = new AnalyticsTracker($documentManager, $logger);
-        $tracker->trackSearch('event', [
-            'types' => ['Festival'],
-            'dateFrom' => new \DateTimeImmutable('2026-09-10'),
-            'dateTo' => null,
-            'location' => '  Paris ',
-            'genres' => new ArrayCollection([$genre]),
-        ], 3, '42');
+        (new AnalyticsTracker($dm, $logger))->trackSearch('event', [
+            'genres' => [$genre, $genre], 'types' => ['Festival', 'Festival', 'invalid.key'],
+            'location' => 'Paris', 'dateFrom' => new \DateTimeImmutable(),
+        ]);
     }
 
-    public function testMongoFailureDoesNotInterruptTheApplication(): void
+    public function testDjSearchWithoutGenreOnlyIncrementsTotal(): void
     {
-        $documentManager = $this->createMock(DocumentManager::class);
-        $documentManager
-            ->expects(self::once())
-            ->method('persist')
-            ->willThrowException(new RuntimeException('MongoDB unavailable'));
-        $documentManager->expects(self::never())->method('flush');
+        $collection = $this->createMock(Collection::class);
+        $collection->expects(self::once())->method('updateOne')->with(
+            ['_id' => 'searches'], ['$inc' => ['searches.dj' => 1]], ['upsert' => true],
+        );
+        $dm = $this->createStub(DocumentManager::class);
+        $dm->method('getDocumentCollection')->willReturn($collection);
+        (new AnalyticsTracker($dm, new \Psr\Log\NullLogger()))->trackSearch('dj', ['types' => ['Festival']]);
+    }
 
+    public function testMongoFailureDoesNotInterruptSearch(): void
+    {
+        $dm = $this->createStub(DocumentManager::class);
+        $dm->method('getDocumentCollection')->willThrowException(new \RuntimeException('offline'));
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::once())->method('warning');
-
-        $tracker = new AnalyticsTracker($documentManager, $logger);
-        $tracker->trackSearch('dj', [], 0, null);
+        (new AnalyticsTracker($dm, $logger))->trackSearch('dj', []);
     }
 }

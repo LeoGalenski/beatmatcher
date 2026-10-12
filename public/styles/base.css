@@ -235,6 +235,10 @@ ul > li .label {
     display: block;
 }
 
+.nav-notification-label {
+    display: none;
+}
+
 .nav-notification-badge {
     position: absolute;
     top: -5px;
@@ -346,6 +350,12 @@ ul > li .label {
         display: flex;
     }
 
+    .nav--overlay .nav-items.is-open {
+        background: var(--primary);
+        border-radius: 8px;
+        padding: 16px;
+    }
+
     .nav-items a,
     .nav-items button {
         width: 100%;
@@ -372,6 +382,19 @@ ul > li .label {
 
     .nav-bell {
         width: 100%;
+    }
+
+    .nav-bell svg {
+        display: none;
+    }
+
+    .nav-notification-label {
+        display: inline;
+    }
+
+    .nav-notification-badge {
+        position: static;
+        margin-left: 8px;
     }
 
     .surface {

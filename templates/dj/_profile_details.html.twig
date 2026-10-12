@@ -3,7 +3,11 @@
     <img src="{{ path('dj_photo', { id: dj.id }) }}" alt="Photo de {{ dj.stageName ?? 'DJ' }}">
   </div>
   <div class="dj-meta">
-    <h1>{{ dj.stageName ?? 'Profil DJ' }}</h1>
+    {% if embedded ?? false %}
+      <h2>{{ dj.stageName ?? 'Profil DJ' }}</h2>
+    {% else %}
+      <h1>{{ dj.stageName ?? 'Profil DJ' }}</h1>
+    {% endif %}
     <p>{{ dj.location ?? '-' }}</p>
     <p>{{ dj.baseRate ?? '-' }} euros</p>
     <div class="genre-list">
@@ -30,6 +34,6 @@
 </div>
 
 <section class="dj-bio">
-  <h2>À propos</h2>
+  {% if embedded ?? false %}<h3>À propos</h3>{% else %}<h2>À propos</h2>{% endif %}
   <p>{{ dj.bio ?? 'Aucune biographie pour le moment.' }}</p>
 </section>

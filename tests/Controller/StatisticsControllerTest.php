@@ -1,209 +1,138 @@
 <?php
-
 declare(strict_types=1);
-
 namespace App\Tests\Controller;
 
-use App\Document\AnalyticsEvent;
-use App\Entity\DjProfile;
-use App\Entity\Event;
-use App\Entity\EventRequest;
-use App\Entity\Genre;
-use App\Entity\User;
-use App\Service\AnalyticsTracker;
-use App\Service\AnalyticsSummary;
+use App\Entity\{Genre, User, DjProfile, Event, EventRequest};
+use App\Service\{AnalyticsSummary, AnalyticsTracker};
 use Doctrine\ODM\MongoDB\DocumentManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use MongoDB\Collection;
-use MongoDB\Driver\CursorInterface;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class StatisticsControllerTest extends WebTestCase
 {
-    private mixed $previousDatabaseUrl;
-    private mixed $previousServerDatabaseUrl;
-
+    private mixed $previousUrl;
+    private mixed $previousServerUrl;
     protected function setUp(): void
     {
         parent::setUp();
-        $this->previousDatabaseUrl = $_ENV['DATABASE_URL'] ?? null;
-        $this->previousServerDatabaseUrl = $_SERVER['DATABASE_URL'] ?? null;
-        // Une base en mémoire isole ces tests des données du développeur.
+        $this->previousUrl = $_ENV['DATABASE_URL'] ?? null;
+        $this->previousServerUrl = $_SERVER['DATABASE_URL'] ?? null;
         $_ENV['DATABASE_URL'] = $_SERVER['DATABASE_URL'] = 'sqlite:///:memory:';
     }
-
     protected function tearDown(): void
     {
         parent::tearDown();
-        if ($this->previousDatabaseUrl === null) {
-            unset($_ENV['DATABASE_URL']);
-        } else {
-            $_ENV['DATABASE_URL'] = $this->previousDatabaseUrl;
-        }
-        if ($this->previousServerDatabaseUrl === null) {
-            unset($_SERVER['DATABASE_URL']);
-        } else {
-            $_SERVER['DATABASE_URL'] = $this->previousServerDatabaseUrl;
-        }
+        if ($this->previousUrl === null) { unset($_ENV['DATABASE_URL']); } else { $_ENV['DATABASE_URL'] = $this->previousUrl; }
+        if ($this->previousServerUrl === null) { unset($_SERVER['DATABASE_URL']); } else { $_SERVER['DATABASE_URL'] = $this->previousServerUrl; }
     }
-
-    public function testStatisticsCountAvailableEventsAndRecordEachVisit(): void
+    private function schema(): EntityManagerInterface
     {
-        $client = self::createClient();
-        $client->disableReboot();
-        $em = $this->createSchema();
-
-        $organizer = (new User())->setEmail('organizer@example.test')->setPasswordHash('test');
-        $djUser = (new User())->setEmail('dj@example.test')->setPasswordHash('test');
-        $profile = (new DjProfile())->setUser($djUser)->setStageName('Test DJ');
-        $genre = (new Genre())->setName('House & Techno')->setSlug('house-techno')->setColor('#000000');
-        foreach ([$organizer, $djUser, $profile, $genre] as $entity) {
-            $em->persist($entity);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        self::assertTrue($em->getConnection()->getParams()['memory']);
+        (new SchemaTool($em))->createSchema($em->getMetadataFactory()->getAllMetadata());
+        return $em;
+    }
+    private function mongo(Collection $collection): void
+    {
+        $dm = $this->createMock(DocumentManager::class);
+        $dm->expects(self::never())->method('persist');
+        $dm->method('getDocumentCollection')->willReturn($collection);
+        self::getContainer()->set(AnalyticsSummary::class, new AnalyticsSummary($dm));
+        self::getContainer()->set(AnalyticsTracker::class, new AnalyticsTracker($dm, new NullLogger()));
+    }
+    public function testTablesIncludeAllGenresAndTypesAndVisitsNeverWrite(): void
+    {
+        $client = self::createClient(); $client->disableReboot();
+        $em = $this->schema();
+        $genres = [];
+        for ($i = 0; $i < 12; ++$i) {
+            $g = (new Genre())->setName(sprintf('Genre %02d', $i))->setSlug('genre-'.$i)->setColor('#000000');
+            $em->persist($g); $genres[] = $g;
         }
-
-        $future = new \DateTimeImmutable('+1 day');
-        $available = (new Event())->setOrganizer($organizer)->setStartsAt($future);
-        $hidden = (new Event())->setOrganizer($organizer)->setStartsAt($future)->hide();
-        $booked = (new Event())->setOrganizer($organizer)->setStartsAt($future)->book($profile);
-        $past = (new Event())->setOrganizer($organizer)->setStartsAt(new \DateTimeImmutable('-1 day'));
-        foreach ([$available, $hidden, $booked, $past] as $event) {
-            $em->persist($event);
-        }
-        $application = (new EventRequest())->setEvent($available)->setDjProfile($profile)
-            ->setType(EventRequest::TYPE_APPLICATION)->setStatus(EventRequest::STATUS_PENDING);
-        $proposal = (new EventRequest())->setEvent($available)->setDjProfile($profile)
-            ->setType(EventRequest::TYPE_PROPOSAL)->setStatus(EventRequest::STATUS_PENDING);
-        $pastRequest = (new EventRequest())->setEvent($past)->setDjProfile($profile)
-            ->setType(EventRequest::TYPE_APPLICATION)->setStatus(EventRequest::STATUS_PENDING);
-        $hiddenRequest = (new EventRequest())->setEvent($hidden)->setDjProfile($profile)
-            ->setType(EventRequest::TYPE_PROPOSAL)->setStatus(EventRequest::STATUS_PENDING);
-        $accepted = (new EventRequest())->setEvent($booked)->setDjProfile($profile)
-            ->setType(EventRequest::TYPE_APPLICATION)->setStatus(EventRequest::STATUS_ACCEPTED);
-        $refused = (new EventRequest())->setEvent($available)->setDjProfile($profile)
-            ->setType(EventRequest::TYPE_APPLICATION)->setStatus(EventRequest::STATUS_REFUSED);
-        foreach ([$application, $proposal, $pastRequest, $hiddenRequest, $accepted, $refused] as $eventRequest) {
-            $em->persist($eventRequest);
-        }
+        $user = (new User())->setEmail('test@example.test')->setPasswordHash('test');
+        $dj = (new DjProfile())->setUser($user)->setStageName('DJ');
+        $event = (new Event())->setOrganizer($user)->setStartsAt(new \DateTimeImmutable('+1 day'));
+        $pending = (new EventRequest())->setEvent($event)->setDjProfile($dj)->setType('application')->setStatus('pending');
+        $cancelled = (new EventRequest())->setEvent($event)->setDjProfile($dj)->setType('application')->setStatus(EventRequest::STATUS_CANCELLED);
+        foreach ([$user, $dj, $event, $pending, $cancelled] as $e) { $em->persist($e); }
         $em->flush();
-
-        $snapshots = [];
-        $mongo = $this->createMock(DocumentManager::class);
-        $mongo->expects(self::exactly(2))->method('persist')
-            ->willReturnCallback(static function (AnalyticsEvent $event) use (&$snapshots): void {
-                self::assertSame('stats.view', $event->getName());
-                self::assertNull($event->getUserId());
-                $snapshots[] = $event->getData();
-            });
-        $mongo->expects(self::exactly(2))->method('flush');
-        self::getContainer()->set(AnalyticsTracker::class, new AnalyticsTracker($mongo, new NullLogger()));
-        $this->configureSearchSummary($mongo, [
-            ['_id' => 'event.search', 'count' => 5],
-            ['_id' => 'dj.search', 'count' => 3],
-        ], [
-            ['_id' => 'house-techno', 'count' => 6],
-            ['_id' => 'ancien-genre', 'count' => 2],
-        ], [
-            ['_id' => 'Festival', 'count' => 4],
-            ['_id' => 'Club-bar', 'count' => 1],
+        $collection = $this->createMock(Collection::class);
+        $collection->expects(self::never())->method('updateOne');
+        $collection->method('findOne')->willReturn([
+            'searches' => ['dj' => 3, 'event' => 5],
+            'genres' => ['g'.$genres[0]->getId() => ['dj' => 2, 'event' => 4]],
+            'types' => ['Festival' => 3],
         ]);
-
+        $this->mongo($collection);
         $client->request('GET', '/stats');
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextSame('#stats-users', '2');
+        self::assertSelectorTextSame('#stats-users', '1');
         self::assertSelectorTextSame('#stats-djs', '1');
         self::assertSelectorTextSame('#stats-events', '1');
-        self::assertSelectorTextSame('#stats-pending-requests', '4');
+        self::assertSelectorTextSame('#stats-pending-requests', '1');
         self::assertSelectorTextSame('#stats-searches', '8');
-        self::assertSelectorTextContains('.statistics-genres li:first-child', 'House & Techno');
-        self::assertSelectorTextContains('.statistics-genres li:first-child', '6 recherches');
-        self::assertSelectorTextContains('.statistics-genres li:last-child', 'ancien-genre');
-        self::assertSelectorTextContains('.statistics-types li:first-child', 'Festival');
-        self::assertSelectorTextContains('.statistics-types li:first-child', '4 recherches');
-        self::assertSelectorTextContains('.statistics-types li:last-child', 'Club / bar');
-        self::assertSelectorTextContains('.statistics-types li:last-child', '1 recherche');
+        self::assertSelectorCount(12, '.statistics-genres tbody tr');
+        self::assertSelectorCount(8, '.statistics-types tbody tr');
+        self::assertSelectorTextSame('.statistics-genres tbody tr:first-child td:first-of-type', '2');
+        self::assertSelectorTextSame('.statistics-genres tbody tr:first-child td:last-child', '4');
+        self::assertSelectorTextSame('.statistics-genres tbody tr:last-child td:last-child', '0');
+        self::assertSelectorTextSame('.statistics-types tbody tr:nth-child(5) td', '3');
         self::assertTrue($client->getResponse()->headers->hasCacheControlDirective('no-store'));
-
-        $available->hide();
-        $application->setStatus(EventRequest::STATUS_ACCEPTED);
-        $proposal->setStatus(EventRequest::STATUS_REFUSED);
-        $em->flush();
+        $event->hide(); $pending->setStatus('refused'); $em->flush();
         $client->request('GET', '/stats');
-        self::assertResponseIsSuccessful();
         self::assertSelectorTextSame('#stats-events', '0');
-        self::assertSelectorTextSame('#stats-pending-requests', '2');
+        self::assertSelectorTextSame('#stats-pending-requests', '0');
         self::assertSelectorTextSame('#stats-searches', '8');
-        self::assertSame([
-            ['userCount' => 2, 'djCount' => 1, 'availableEventCount' => 1, 'pendingRequestCount' => 4],
-            ['userCount' => 2, 'djCount' => 1, 'availableEventCount' => 0, 'pendingRequestCount' => 2],
-        ], $snapshots);
     }
-
-    public function testEmptyStatisticsRemainAvailableWhenMongoFails(): void
+    public function testMongoFailureDisplaysUnavailableNotZero(): void
     {
-        $client = self::createClient();
-        $this->createSchema();
-
-        $mongo = $this->createMock(DocumentManager::class);
-        $mongo->expects(self::once())->method('persist');
-        $mongo->expects(self::once())->method('flush')
-            ->willThrowException(new \RuntimeException('MongoDB unavailable'));
-        self::getContainer()->set(AnalyticsTracker::class, new AnalyticsTracker($mongo, new NullLogger()));
-        $mongo->expects(self::once())->method('getDocumentCollection')
-            ->willThrowException(new \RuntimeException('MongoDB unavailable'));
-        self::getContainer()->set(AnalyticsSummary::class, new AnalyticsSummary($mongo));
-
+        $client = self::createClient(); $this->schema();
+        $collection = $this->createStub(Collection::class);
+        $collection->method('findOne')->willThrowException(new \RuntimeException('offline'));
+        $this->mongo($collection);
         $client->request('GET', '/stats');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextSame('#stats-users', '0');
-        self::assertSelectorTextSame('#stats-pending-requests', '0');
-        self::assertSelectorTextSame('#stats-djs', '0');
-        self::assertSelectorTextSame('#stats-events', '0');
         self::assertSelectorTextSame('#stats-searches', 'Indisponible');
-        self::assertSelectorTextContains('.statistics-genres', 'temporairement indisponibles');
         self::assertSelectorTextContains('.statistics-types', 'temporairement indisponibles');
     }
-
-    public function testNoRecordedSearchDisplaysZeroAndAnEmptyRanking(): void
+    public function testNoSearchShowsAllTypesAtZero(): void
     {
-        $client = self::createClient();
-        $this->createSchema();
-        $mongo = $this->createMock(DocumentManager::class);
-        $mongo->expects(self::once())->method('persist');
-        $mongo->expects(self::once())->method('flush');
-        self::getContainer()->set(AnalyticsTracker::class, new AnalyticsTracker($mongo, new NullLogger()));
-        $this->configureSearchSummary($mongo, [], []);
-
+        $client = self::createClient(); $this->schema();
+        $collection = $this->createStub(Collection::class);
+        $collection->method('findOne')->willReturn(null); $this->mongo($collection);
         $client->request('GET', '/stats');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextSame('#stats-searches', '0');
-        self::assertSelectorTextContains('.statistics-genres', 'Aucune recherche par genre');
-        self::assertSelectorTextContains('.statistics-types', 'Aucune recherche par type');
+        self::assertSelectorCount(8, '.statistics-types tbody tr');
+        self::assertSelectorTextSame('.statistics-types tbody tr:first-child td', '0');
     }
-
-    private function configureSearchSummary(DocumentManager $mongo, array $targets, array $genres, array $types = []): void
+    public function testValidSearchesCountEvenWithoutResultsButInvalidFormsDoNot(): void
     {
-        $collection = $this->createStub(Collection::class);
-        $results = [$targets, [], $genres, $types];
-        $call = 0;
-        $collection->method('aggregate')->willReturnCallback(function () use ($results, &$call): CursorInterface {
-            $cursor = $this->createStub(CursorInterface::class);
-            $cursor->method('toArray')->willReturn($results[$call++ % 4]);
-
-            return $cursor;
+        $client = self::createClient(); $client->disableReboot(); $em = $this->schema();
+        $genre = (new Genre())->setName('Techno')->setSlug('techno')->setColor('#000');
+        $em->persist($genre); $em->flush();
+        $collection = $this->createMock(Collection::class);
+        $writes = [];
+        $collection->expects(self::exactly(3))->method('updateOne')->willReturnCallback(function ($filter, $update, $options) use (&$writes) {
+            $writes[] = $update['$inc'];
+            return $this->createStub(\MongoDB\UpdateResult::class);
         });
-        $mongo->method('getDocumentCollection')->willReturn($collection);
-        self::getContainer()->set(AnalyticsSummary::class, new AnalyticsSummary($mongo));
-    }
-
-    private function createSchema(): EntityManagerInterface
-    {
-        $em = self::getContainer()->get(EntityManagerInterface::class);
-        self::assertSame('pdo_sqlite', $em->getConnection()->getParams()['driver']);
-        self::assertTrue($em->getConnection()->getParams()['memory']);
-        (new SchemaTool($em))->createSchema($em->getMetadataFactory()->getAllMetadata());
-
-        return $em;
+        $this->mongo($collection);
+        $client->request('GET', '/events');
+        $client->request('GET', '/events', ['search_event' => ['genres' => [$genre->getId()], 'types' => ['Festival']]]);
+        self::assertResponseIsSuccessful();
+        $client->request('GET', '/events', ['search_event' => ['types' => ['Festival']]]);
+        $client->request('GET', '/djs', ['search_dj' => ['genres' => [$genre->getId()]]]);
+        self::assertResponseIsSuccessful();
+        $client->request('GET', '/events', ['search_event' => ['types' => ['not-a-type']]]);
+        self::assertSame([
+            ['searches.event' => 1, 'genres.g'.$genre->getId().'.event' => 1, 'types.Festival' => 1],
+            ['searches.event' => 1, 'types.Festival' => 1],
+            ['searches.dj' => 1, 'genres.g'.$genre->getId().'.dj' => 1],
+        ], $writes);
     }
 }

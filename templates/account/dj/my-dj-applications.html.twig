@@ -7,10 +7,14 @@
 {% block body %}
 
 	<div class="container">
-			<h2>Candidatures envoyées</h2>
+			<h1>Candidatures envoyées</h1>
+            <p><a href="{{ path('dj_dashboard') }}">← Mon espace DJ</a></p>
+            <p>Historique complet : candidatures en attente, acceptées, refusées ou annulées.</p>
 			<div class="card-grid">
 				{% for application in applications %}
 					{% include 'request/request_card.twig' with { request: application, variant: 'sent' } %}
+				{% else %}
+                    <p>Vous n'avez pas encore envoyé de candidature.</p>
 				{% endfor %}
 			</div>
 	</div>

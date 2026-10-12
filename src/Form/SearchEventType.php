@@ -16,22 +16,19 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 final class SearchEventType extends AbstractType
 {
+    public const TYPES = [
+        'Anniversaire' => 'Anniversaire', 'Mariage' => 'Mariage',
+        'Entreprise' => 'Entreprise', 'Club / bar' => 'Club-bar',
+        'Festival' => 'Festival', 'Libre' => 'Libre',
+        'Open deck' => 'Open-deck', 'Autre' => 'Autre',
+    ];
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('types', ChoiceType::class, [
                 'label' => 'Nature de l\'évènement',
                 'required' => false,
-                'choices' => [
-                    'Anniversaire' => 'Anniversaire',
-                    'Mariage' => 'Mariage',
-                    'Entreprise' => 'Entreprise',
-                    'Club / bar' => 'Club-bar',
-                    'Festival' => 'Festival',
-                    'Libre' => 'Libre',
-                    'Open deck' => 'Open-deck',
-                    'Autre' => 'Autre',
-                ],
+                'choices' => self::TYPES,
                 'expanded' => true,
                 'multiple' => true,
             ])

@@ -6,9 +6,11 @@
   <div class="container">
     <h1>Inviter un DJ à un évènement</h1>
     {% if events is empty %}
-      <div class="account-actions">
-        <p>Sélectionnez un évènement :</p>
-        <a href="{{ path('event_new') }}">Créer un évènement</a>
+      <p>Vous n’avez aucun événement disponible à proposer.</p>
+      <div class="card-grid event-create-grid">
+        <a href="{{ path('event_new') }}" class="card event-card create-card">
+          <div class="event-title">+ Créer un évènement</div>
+        </a>
       </div>
     {% else %}
       {{ form_start(form, { action: path('proposal_create', { id: djId }), attr: { class: 'invitation-form' } }) }}
@@ -54,7 +56,9 @@
       {% if not hasSelectableEvent %}
         <p>Aucun de ces événements ne peut faire l’objet d’une nouvelle invitation pour ce DJ.</p>
       {% endif %}
-      <button type="submit"{% if not hasSelectableEvent %} disabled{% endif %}>Envoyer l'invitation</button>
+      <div class="form-actions">
+        <button type="submit"{% if not hasSelectableEvent %} disabled{% endif %}>Envoyer l'invitation</button>
+      </div>
       {{ form_end(form) }}
     {% endif %}
   </div>
